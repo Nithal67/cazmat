@@ -91,9 +91,9 @@
         <!-- BANNIÈRE PROMO -->
     <div class="bg-brand-red text-white py-2.5 px-4 text-center text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 shadow-md">
         <i class="fa-solid fa-tag"></i>
-        <span>Jusqu'au 30 novembre, profitez de -10 % avec le code <span class="underline decoration-white underline-offset-4">novembre10</span></span>
+        <span>Jusqu'au 25 décembre, profitez de -25 % avec le code <span class="underline decoration-white underline-offset-4">NOEL25</span></span>
     </div>
-
+        
     <!-- MAIN -->
     <main class="flex-grow py-12 px-6 max-w-7xl mx-auto w-full space-y-10">
         
@@ -393,21 +393,21 @@
             const codeInput = document.getElementById('promo-code-input').value.trim().toLowerCase();
             const feedbackEl = document.getElementById('promo-feedback');
             const currentDate = new Date();
-            const expiryDate = new Date('2026-11-30T23:59:59');
+            const expiryDate = new Date('2026-12-25T23:59:59');
 
             feedbackEl.classList.remove('hidden');
 
             if (currentDate > expiryDate) {
                 discountPercent = 0;
-                feedbackEl.textContent = "Ce code promo a expiré.";
+                feedbackEl.textContent = "Ce code promo a expiré (valable jusqu'au 25 décembre).";
                 feedbackEl.className = "text-[11px] font-semibold text-brand-red";
                 updateCartDisplay();
                 return;
             }
 
-            if (codeInput === 'novembre10') {
-                discountPercent = 0.10;
-                feedbackEl.textContent = "Code promo appliqué : -10% sur le panier !";
+            if (codeInput === 'noel25') {
+                discountPercent = 0.25;
+                feedbackEl.textContent = "Code promo appliqué : -25% sur le panier !";
                 feedbackEl.className = "text-[11px] font-semibold text-green-400";
             } else {
                 discountPercent = 0;
