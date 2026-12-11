@@ -1,153 +1,672 @@
 <!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CAZMAT | Service de Proximité & Atelier Technique</title>
-    <!-- Polices Google Montserrat -->
+    <title>CAZMAT | Services proposés par CAZMAT</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Montserrat"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            red: '#F57927',      /* Rouge Alfa */
-                            dark: '#0A0A0A',     /* Noir profond */
-                            card: '#121212',     /* Noir carte */
-                            border: '#262626'   /* Gris bordure */
-                        }
-                    }
-                }
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --cazmat-orange: #f57927;
+            --cazmat-orange-hover: #ea580c;
+            --cazmat-dark: #0a0a0a;
+            --cazmat-surface: #121212;
+            --cazmat-border: #262626;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: "Montserrat", sans-serif;
+            background-color: var(--cazmat-dark);
+            color: #0f172a;
+        }
+
+        .home-screen {
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: #f8fafc;
+            opacity: 0.12;
+            transition: opacity 1.85s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity;
+        }
+
+        .home-screen.is-ready {
+            opacity: 1;
+        }
+
+        .home-content-wrap {
+            flex: 1 1 0%;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.97) translate3d(0, 22px, 0);
+            transition: transform 2.25s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .home-screen.is-ready .home-content-wrap {
+            transform: scale(1) translate3d(0, 0, 0);
+        }
+
+        /* --- HEADER --- */
+        .site-header {
+            background-color: #0a0a0a;
+            border-bottom: 1px solid var(--cazmat-border);
+            height: 68px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 40;
+        }
+
+        .nav-item {
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-item::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--cazmat-orange);
+            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-item:hover::after,
+        .nav-item.is-active::after {
+            width: 100%;
+        }
+
+        /* --- BANDEAU TITRE --- */
+        .home-title-bar {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 24px;
+            text-align: center;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        /* --- SCÈNE PRINCIPALE --- */
+        .single-stage {
+            position: relative;
+            flex: 1 1 0%;
+            min-height: 0;
+            width: 100%;
+            overflow: hidden;
+            background-color: var(--cazmat-dark);
+        }
+
+        .stage-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            image-rendering: high-quality;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: translate3d(0, 0, 0) scale(1);
+            will-change: opacity, transform;
+        }
+
+        .stage-img--base {
+            z-index: 1;
+            opacity: 1;
+            animation: subtleKenBurns 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes subtleKenBurns {
+            0% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+            100% {
+                transform: translate3d(0, 0, 0) scale(1.035);
             }
         }
-    </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+        .stage-img--overlay {
+            z-index: 2;
+            opacity: 0;
+            transform: translate3d(32px, 0, 0) scale(1.01);
+            transition:
+                opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .stage-img--overlay.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .single-stage::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            background:
+                radial-gradient(circle at 15% 85%, rgba(245, 121, 39, 0.16) 0%, transparent 45%),
+                linear-gradient(
+                    to top,
+                    rgba(0, 0, 0, 0.88) 0%,
+                    rgba(0, 0, 0, 0.32) 52%,
+                    rgba(0, 0, 0, 0.12) 100%
+                );
+            pointer-events: none;
+        }
+
+        /* --- BOUTON SERVICE SUIVANT SUR LE CÔTÉ DROIT DE L'IMAGE --- */
+        .stage-right-control {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 12;
+        }
+
+        @media (min-width: 640px) {
+            .stage-right-control {
+                right: 28px;
+            }
+        }
+
+        .btn-next-service {
+            background: rgba(10, 10, 10, 0.74);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-next-service:hover {
+            background-color: rgba(10, 10, 10, 0.92);
+            border-color: var(--cazmat-orange);
+            color: var(--cazmat-orange);
+            transform: translateX(2px);
+        }
+
+        /* --- BARRE INFÉRIEURE SUR L'IMAGE --- */
+        .stage-bottom-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 10;
+            padding: 18px 24px 22px;
+        }
+
+        .stage-hud-box {
+            background: rgba(10, 10, 10, 0.68);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 16px 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .caption-anim {
+            transition: opacity 0.38s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .caption-anim.is-switching {
+            opacity: 0;
+            transform: translate3d(0, 10px, 0);
+        }
+
+        .service-step-pills {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .step-pill {
+            height: 6px;
+            width: 24px;
+            border-radius: 9999px;
+            background-color: rgba(255, 255, 255, 0.25);
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .step-pill:hover {
+            background-color: rgba(255, 255, 255, 0.55);
+        }
+
+        .step-pill.is-current {
+            width: 38px;
+            background-color: var(--cazmat-orange);
+        }
+
+        /* --- BOUTON PRINCIPAL --- */
+        .btn-orange {
+            background: linear-gradient(135deg, #f57927 0%, #ea580c 100%);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.875rem;
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 6px 20px rgba(245, 121, 39, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-orange:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 8px 24px rgba(245, 121, 39, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-orange:active {
+            transform: translateY(0);
+        }
+
+        /* --- TRANSITION COMBINÉE LONGUE (ENTRÉE / RETOUR & SORTIE) --- */
+        .combo-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+            opacity: 1;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 82% 85%, rgba(245, 121, 39, 0.95) 0%, rgba(245, 121, 39, 0.25) 38%, transparent 65%),
+                linear-gradient(135deg, #0a0a0a 0%, #18181b 100%);
+            transform: translate3d(0, 0, 0) scale(1);
+            transition:
+                opacity 2.05s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 2.45s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .combo-transition-overlay.is-hidden {
+            opacity: 0;
+            transform: translate3d(0, -100%, 0) scale(1.06);
+        }
+
+        .combo-transition-overlay.is-active {
+            pointer-events: auto;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .combo-badge {
+            text-align: center;
+            color: #ffffff;
+            transform: translate3d(0, 0, 0) scale(1);
+            opacity: 1;
+            transition:
+                opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .combo-transition-overlay.is-hidden .combo-badge {
+            opacity: 0;
+            transform: translate3d(0, -26px, 0) scale(0.95);
+        }
+
+        .home-screen.is-leaving .home-content-wrap {
+            transform: scale(0.95) translate3d(0, -28px, 0);
+            opacity: 0.2;
+            transition:
+                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .site-footer {
+            background-color: var(--cazmat-dark);
+            border-top: 1px solid var(--cazmat-border);
+            color: #9ca3af;
+            font-size: 0.75rem;
+            padding: 10px 24px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .stage-img--base,
+            .stage-img--overlay,
+            .caption-anim,
+            .combo-transition-overlay,
+            .home-screen,
+            .home-content-wrap,
+            .home-screen.is-leaving .home-content-wrap {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
-<body class="bg-brand-dark text-gray-200 font-sans antialiased flex flex-col min-h-screen">
-
-<!-- NAVIGATION -->
-    <header class="bg-black/90 backdrop-blur-md sticky top-0 z-50 border-b border-brand-border">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
-            <!-- LOGO -->
-            <a href="index.html" class="flex items-center gap-3 group">
-                <img src="images/logo.png" alt="Logo CAZMAT" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-300">
-                <span class="font-bold tracking-wider text-white text-xl uppercase">CAZMAT</span>
-            </a>
-
-            <!-- MENU ORDINATEUR -->
-            <nav class="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-gray-300">
-                <a href="index.html" class="text-brand-red transition-colors">Accueil</a>
-                <a href="packs.html" class="hover:text-brand-red font-bold">Catalogue</a>
-                <a href="maintenance.html" class="hover:text-brand-red transition-colors">Maintenance</a>
-                <a href="faq.html" class="hover:text-brand-red transition-colors">FAQ</a>
-                <a href="contact.html" class="hover:text-brand-red transition-colors">Contact</a>
-            </nav>
-
-            <!-- BOUTON BURGER (TÉLÉPHONE) -->
-            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="md:hidden text-white hover:text-brand-red text-2xl focus:outline-none p-2">
-                <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
-            </button>
+<body>
+    <!-- OVERLAY DE TRANSITION COMBINÉE (ARRIVÉE / RETOUR & DÉPART) -->
+    <div id="combo-overlay" class="combo-transition-overlay" aria-hidden="true">
+        <div class="combo-badge">
+            <span class="text-xs font-semibold uppercase tracking-widest text-[#F57927] block mb-2">
+                CAZMAT · Duppigheim
+            </span>
+            <p id="combo-target-label" class="text-2xl sm:text-4xl font-bold tracking-tight">
+                Nos services
+            </p>
         </div>
+    </div>
 
-        <!-- MENU DÉROULANT (TÉLÉPHONE) -->
-        <div id="mobile-menu" class="hidden md:hidden bg-brand-card border-b border-brand-border px-6 py-6 space-y-4">
-            <nav class="flex flex-col space-y-4 text-xs font-semibold uppercase tracking-widest text-gray-300">
-                <a href="index.html" class="text-brand-red transition-colors py-1">Accueil</a>
-                <a href="packs.html" class="hover:text-brand-red font-bold py-1">Catalogue</a>
-                <a href="maintenance.html" class="hover:text-brand-red transition-colors py-1">Maintenance</a>
-                <a href="faq.html" class="hover:text-brand-red transition-colors py-1">FAQ</a>
-                <a href="contact.html" class="hover:text-brand-red transition-colors py-1">Contact</a>
-            </nav>
-        </div>
-    </header>
+    <div id="home-screen" class="home-screen">
 
-    <!-- HERO SECTION IMMERSIVE -->
-    <main class="flex-grow">
-        <section class="relative min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-brand-border">
-            <!-- Image de fond avec overlay sombre -->
-            <div class="absolute inset-0 z-0">
-                <img src="images/20261110_143048.jpg" alt="CAZMAT" class="w-full h-full object-cover opacity-40 filter brightness-75">
-                <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/60 to-transparent"></div>
+        <!-- BARRE DE NAVIGATION NOIR & ORANGE (STABLE, SANS SCALE PARASITE) -->
+        <header class="site-header">
+            <div class="max-w-7xl mx-auto px-6 h-full flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <img src="images/logo.png" alt="Logo CAZMAT" class="w-8 h-8 object-contain transition-transform duration-300 group-hover:scale-105">
+                    <span class="font-bold tracking-wider text-white text-lg uppercase">CAZMAT</span>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+                    <a href="index.html" class="nav-item is-active text-[#F57927] font-semibold">Nos services</a>
+                    <a href="qui-sommes-nous.html" class="nav-item text-gray-200 hover:text-[#F57927]">Qui sommes nous</a>
+                    <a href="faq.html" class="nav-item text-gray-200 hover:text-[#F57927]">FAQ</a>
+                    <a href="contact.html" class="nav-item text-gray-200 hover:text-[#F57927]">Contact</a>
+                </nav>
+
+                <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="md:hidden text-white hover:text-[#F57927] text-xl p-2 transition">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
+                </button>
             </div>
 
-            <div class="relative z-10 max-w-4xl mx-auto px-6 py-24 text-center space-y-8">
-                </span>
-                <h1 class="text-4xl md:text-6xl font-extrabold uppercase tracking-tight text-white leading-none">
-                    Service de Proximité.
+            <div id="mobile-menu" class="hidden md:hidden bg-[#121212] border-b border-[#262626] px-6 py-4 space-y-3 text-sm">
+                <a href="index.html" class="block text-[#F57927] font-semibold">Nos services</a>
+                <a href="qui-sommes-nous.html" class="block text-gray-200 hover:text-[#F57927]">Qui sommes nous</a>
+                <a href="faq.html" class="block text-gray-200 hover:text-[#F57927]">FAQ</a>
+                <a href="contact.html" class="block text-gray-200 hover:text-[#F57927]">Contact</a>
+            </div>
+        </header>
+
+        <div class="home-content-wrap">
+            <!-- TITRE -->
+            <div class="home-title-bar">
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
+                    Services proposés par CAZMAT
                 </h1>
-                <p class="text-gray-300 text-sm md:text-base max-w-2xl mx-auto font-light leading-relaxed">
-                    Recevez vos produits ménagers directement chez vous et confiez vos réparations à un atelier d'expertise locale.
+                <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">
+                    Sélectionnez un service pour accéder à ses détails ou faites défiler nos offres.
                 </p>
-
-                <div class="flex flex-col sm:flex-row justify-center gap-4 pt-4">
-                    <a href="packs.html" class="bg-brand-red hover:bg-red-700 text-white px-8 py-4 text-xs font-bold uppercase tracking-widest transition duration-300 shadow-lg shadow-brand-red/20">
-                        Voir le catalogue
-                    </a>
-                    <a href="maintenance.html" class="bg-transparent border border-white hover:border-brand-red hover:text-brand-red text-white px-8 py-4 text-xs font-bold uppercase tracking-widest transition duration-300">
-                        Atelier Technique
-                    </a>
-                </div>
             </div>
-        </section>
 
-        <!-- SECTION CARACTÉRISTIQUES / SERVICES -->
-        <section class="max-w-7xl mx-auto px-6 py-20">
-            <div class="grid md:grid-cols-2 gap-8">
-                <!-- Carte 1 -->
-                <div class="bg-brand-card border border-brand-border p-8 hover:border-brand-red/50 transition duration-300 group">
-                    <div class="text-brand-red text-2xl mb-4 group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-truck-fast"></i>
-                    </div>
-                    <h3 class="text-lg font-bold uppercase tracking-wider text-white mb-2">Livraison à domicile</h3>
-                    <p class="text-xs text-gray-400 leading-relaxed font-light">
-                        Composez votre pack de produits ménagers, il sera livré directement à votre domicile !
-                    </p>
-                </div>
-                <!-- Carte 2 -->
-                <div class="bg-brand-card border border-brand-border p-8 hover:border-brand-red/50 transition duration-300 group">
-                    <div class="text-brand-red text-2xl mb-4 group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-wrench"></i>
-                    </div>
-                    <h3 class="text-lg font-bold uppercase tracking-wider text-white mb-2">Atelier de réparation</h3>
-                    <p class="text-xs text-gray-400 leading-relaxed font-light">
-                        Un service technique local pour la maintenance et la réparation de vos équipements mécaniques et électroniques.
-                    </p>
-                </div>
-            </div>
-        </section>
-    </main>
+            <!-- UNE SEULE GRANDE IMAGE AVEC TRANSITION PROPRE SANS SAUT -->
+            <main class="single-stage" aria-label="Présentation des services CAZMAT">
+                <img id="img-base" src="images/pack.jpeg" alt="Catalogue" class="stage-img stage-img--base">
+                <img id="img-overlay" src="" alt="" class="stage-img stage-img--overlay">
 
-<footer class="bg-black text-gray-500 py-10 text-center text-xs uppercase tracking-widest border-t border-brand-border mt-auto space-y-3">
-        <p>&copy; 2026 - CAZMAT (Duppigheim). Tous droits réservés.</p>
-        <div class="flex justify-center gap-6 text-[11px]">
-            <a href="mentions-legales.html" class="hover:text-brand-red transition-colors">Mentions Légales</a>
-            <a href="cgv.html" class="hover:text-brand-red transition-colors">CGV</a>
+                <!-- BOUTON SERVICE SUIVANT SUR LE CÔTÉ DROIT DE L'IMAGE -->
+                <div class="stage-right-control">
+                    <button type="button" onclick="nextService()" class="btn-next-service" aria-label="Service suivant">
+                        <span class="hidden sm:inline">Service suivant</span>
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="stage-bottom-bar">
+                    <div class="max-w-7xl mx-auto stage-hud-box flex flex-wrap items-center justify-between gap-4">
+                        <div id="service-caption" class="caption-anim">
+                            <span id="service-counter" class="text-xs font-semibold uppercase tracking-wider text-[#F57927] block">
+                                Service 1 / 3
+                            </span>
+                            <h2 id="current-service-title" class="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                                Catalogue
+                            </h2>
+                            <p id="current-service-desc" class="text-xs sm:text-sm text-gray-300 mt-0.5 max-w-xl">
+                                Produits professionnel, contenants consignés et livraison locale.
+                            </p>
+                            <div class="service-step-pills" role="tablist" aria-label="Choisir un service">
+                                <button type="button" class="step-pill is-current" onclick="selectService(0)" aria-label="Service 1 : Catalogue"></button>
+                                <button type="button" class="step-pill" onclick="selectService(1)" aria-label="Service 2 : Maintenance"></button>
+                                <button type="button" class="step-pill" onclick="selectService(2)" aria-label="Service 3 : Applications"></button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a id="current-service-link" href="packs.html" onclick="navigateWithCombo(event, this.href, servicesList[currentServiceIndex].title)" class="btn-orange">
+                                <span id="current-service-cta">Voir Catalogue</span>
+                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- FOOTER -->
+            <footer class="site-footer">
+                <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+                    <p>&copy; 2026 CAZMAT (Duppigheim). Tous droits réservés.</p>
+                    <div class="flex gap-6">
+                        <a href="mentions-legales.html" class="hover:text-[#F57927] transition">Mentions légales</a>
+                        <a href="cgv.html" class="hover:text-[#F57927] transition">CGV</a>
+                    </div>
+                </div>
+            </footer>
         </div>
-    </footer>
+
+    </div>
 
     <script>
+        (function () {
+            let enterTimer = null;
+
+            function playHomeEnterTransition() {
+                const overlay = document.getElementById('combo-overlay');
+                const screen = document.getElementById('home-screen');
+                const label = document.getElementById('combo-target-label');
+
+                if (enterTimer) {
+                    clearTimeout(enterTimer);
+                    enterTimer = null;
+                }
+
+                if (screen) {
+                    screen.classList.remove('is-leaving');
+                    screen.classList.remove('is-ready');
+                }
+                if (overlay) {
+                    overlay.style.transition = 'none';
+                    overlay.classList.remove('is-active');
+                    overlay.classList.remove('is-hidden');
+                }
+                if (label) {
+                    label.textContent = 'Nos services';
+                }
+
+                enterTimer = setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            if (overlay) overlay.style.transition = '';
+                            if (screen) screen.classList.add('is-ready');
+                            if (overlay) overlay.classList.add('is-hidden');
+                        });
+                    });
+                }, 1150);
+            }
+
+            window.addEventListener('DOMContentLoaded', playHomeEnterTransition);
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    playHomeEnterTransition();
+                }
+            });
+        })();
+
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');
             const icon = document.getElementById('mobile-menu-icon');
-            
             menu.classList.toggle('hidden');
-            
-            if (menu.classList.contains('hidden')) {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
+        }
+
+        const servicesList = [
+            {
+                title: "Catalogue",
+                desc: "Produits sélectionnés, contenants consignés et livraison locale.",
+                image: "images/pack.jpeg",
+                url: "packs.html",
+                cta: "Voir Catalogue"
+            },
+            {
+                title: "Maintenance",
+                desc: "Diagnostic, entretien et réparation de vos équipements à l'atelier.",
+                image: "images/maintenance.jpeg",
+                url: "maintenance.html",
+                cta: "Voir Maintenance"
+            },
+            {
+                title: "Applications",
+                desc: "Outils et logiciels conçus pour faciliter le suivi et l'organisation.",
+                image: "images/application.jpeg",
+                url: "applications.html",
+                cta: "Voir Applications"
             }
+        ];
+
+        servicesList.forEach((s) => {
+            const preload = new Image();
+            preload.src = s.image;
+        });
+
+        let currentServiceIndex = 0;
+        let isTransitioning = false;
+
+        function updateStepPills(activeIdx) {
+            const pills = document.querySelectorAll('.step-pill');
+            pills.forEach((pill, idx) => {
+                pill.classList.toggle('is-current', idx === activeIdx);
+            });
+        }
+
+        function selectService(targetIdx) {
+            if (isTransitioning || targetIdx === currentServiceIndex) return;
+            isTransitioning = true;
+
+            const nextSrv = servicesList[targetIdx];
+            const baseImg = document.getElementById('img-base');
+            const overlayImg = document.getElementById('img-overlay');
+            const captionEl = document.getElementById('service-caption');
+            const titleEl = document.getElementById('current-service-title');
+            const descEl = document.getElementById('current-service-desc');
+            const linkEl = document.getElementById('current-service-link');
+            const ctaEl = document.getElementById('current-service-cta');
+            const counterEl = document.getElementById('service-counter');
+
+            overlayImg.style.transition = 'none';
+            overlayImg.classList.remove('is-visible');
+            overlayImg.src = nextSrv.image;
+            overlayImg.alt = nextSrv.title;
+
+            captionEl.classList.add('is-switching');
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    overlayImg.style.transition = '';
+                    overlayImg.classList.add('is-visible');
+                });
+            });
+
+            setTimeout(() => {
+                currentServiceIndex = targetIdx;
+                titleEl.textContent = nextSrv.title;
+                descEl.textContent = nextSrv.desc;
+                linkEl.href = nextSrv.url;
+                ctaEl.textContent = nextSrv.cta;
+                counterEl.textContent = `Service ${targetIdx + 1} / ${servicesList.length}`;
+                updateStepPills(targetIdx);
+                captionEl.classList.remove('is-switching');
+            }, 240);
+
+            setTimeout(() => {
+                baseImg.src = nextSrv.image;
+                baseImg.alt = nextSrv.title;
+
+                requestAnimationFrame(() => {
+                    overlayImg.style.transition = 'none';
+                    overlayImg.classList.remove('is-visible');
+                    requestAnimationFrame(() => {
+                        overlayImg.style.transition = '';
+                        isTransitioning = false;
+                    });
+                });
+            }, 780);
+        }
+
+        function nextService() {
+            const nextIdx = (currentServiceIndex + 1) % servicesList.length;
+            selectService(nextIdx);
+        }
+
+        function prevService() {
+            const prevIdx = (currentServiceIndex - 1 + servicesList.length) % servicesList.length;
+            selectService(prevIdx);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+            if (e.key === 'ArrowRight') {
+                nextService();
+            } else if (e.key === 'ArrowLeft') {
+                prevService();
+            }
+        });
+
+        function navigateWithCombo(event, targetUrl, serviceTitle) {
+            event.preventDefault();
+            const overlay = document.getElementById('combo-overlay');
+            const screen = document.getElementById('home-screen');
+            const label = document.getElementById('combo-target-label');
+
+            if (overlay) {
+                overlay.style.transition = '';
+                overlay.classList.remove('is-hidden');
+            }
+            if (label) label.textContent = serviceTitle;
+            if (screen) screen.classList.add('is-leaving');
+            if (overlay) overlay.classList.add('is-active');
+
+            setTimeout(() => {
+                window.location.href = targetUrl;
+            }, 1350);
         }
     </script>
-
 </body>
 </html>
+```[cite: 5]

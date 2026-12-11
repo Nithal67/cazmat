@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAZMAT | Qui sommes-nous</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* --- TRANSITION D'ENTRÉE LONGUE À L'ARRIVÉE SUR LA PAGE --- */
+        .page-enter-wrap {
+            opacity: 0.12;
+            transform: scale(0.97) translate3d(0, 22px, 0);
+            transition:
+                opacity 1.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 2.25s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .page-enter-wrap.is-ready {
+            opacity: 1;
+            transform: scale(1) translate3d(0, 0, 0);
+        }
+
+        .combo-exit-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+            opacity: 1;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 82% 85%, rgba(245, 121, 39, 0.95) 0%, rgba(245, 121, 39, 0.25) 38%, transparent 65%),
+                linear-gradient(135deg, #0a0a0a 0%, #18181b 100%);
+            transform: translate3d(0, 0, 0) scale(1);
+            transition:
+                opacity 2.05s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 2.45s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .combo-exit-overlay.is-hidden {
+            opacity: 0;
+            transform: translate3d(0, -100%, 0) scale(1.06);
+        }
+
+        .combo-exit-badge {
+            text-align: center;
+            color: #ffffff;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            transition:
+                opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .combo-exit-overlay.is-hidden .combo-exit-badge {
+            opacity: 0;
+            transform: translate3d(0, -26px, 0) scale(0.95);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter-wrap,
+            .combo-exit-overlay {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- RIDEAU DE TRANSITION D'ENTRÉE SUR LA PAGE -->
+    <div id="combo-exit-overlay" class="combo-exit-overlay" aria-hidden="true">
+        <div class="combo-exit-badge space-y-2 px-6">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#F57927] block">
+                CAZMAT · Duppigheim
+            </span>
+            <p id="page-transition-title" class="text-2xl sm:text-4xl font-bold tracking-tight">
+                Qui sommes-nous
+            </p>
+        </div>
+    </div>
+
+    <div id="page-enter-wrap" class="page-enter-wrap flex flex-col min-h-screen">
+
+        <!-- NAVIGATION (NOIR & ORANGE) -->
+        <header class="site-header shrink-0">
+            <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <img src="images/logo.png" alt="Logo CAZMAT" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-300">
+                    <span class="font-bold tracking-wider text-white text-xl uppercase">CAZMAT</span>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="nav-link">Nos services</a>
+                    <a href="qui-sommes-nous.html" class="nav-link text-[#F57927]">Qui sommes nous</a>
+                    <a href="faq.html" class="nav-link">FAQ</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </nav>
+
+                <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="md:hidden text-white hover:text-[#F57927] text-2xl focus:outline-none p-2">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div id="mobile-menu" class="hidden md:hidden mobile-drawer px-6 py-5">
+                <nav class="flex flex-col space-y-3">
+                    <a href="index.html" class="nav-link">Nos services</a>
+                    <a href="qui-sommes-nous.html" class="nav-link text-[#F57927]">Qui sommes nous</a>
+                    <a href="faq.html" class="nav-link">FAQ</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- BANNIÈRE PROMO -->
+        <div class="bg-[#F57927] text-white py-2.5 px-4 text-center text-xs font-semibold flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-tag"></i>
+            <span>Jusqu'au 25 décembre, profitez de -25 % avec le code <span class="underline decoration-white underline-offset-4 font-bold">NOEL25</span></span>
+        </div>
+
+        <!-- MAIN -->
+        <main class="flex-grow py-12 px-6 max-w-7xl mx-auto w-full space-y-12">
+
+            <!-- EN-TÊTE -->
+            <div class="border-b border-slate-200 pb-6 space-y-2 text-center">
+                <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-slate-900">
+                    Qui Sommes-Nous ?
+                </h1>
+                <p class="text-slate-600 text-sm md:text-base max-w-2xl mx-auto">
+                    Une activité locale alliant fourniture de produits professionnels et services de maintenance.
+                </p>
+            </div>
+
+            <!-- DÉMARCHE CENTRÉE (SANS IMAGE) -->
+            <section class="surface-card p-8 md:p-10 text-center max-w-4xl mx-auto space-y-4">
+                <h2 class="text-2xl font-bold text-slate-900">Notre démarche</h2>
+                <p class="text-sm md:text-base text-slate-600 leading-relaxed max-w-3xl mx-auto">
+                    Implantée à <strong class="text-slate-900">Duppigheim</strong>, CAZMAT accompagne les professionnels et particuliers à travers deux volets complémentaires : la fourniture de produits professionnels éco-responsables et la <strong class="text-slate-900">maintenance</strong>.
+                </p>
+                <p class="text-sm md:text-base text-slate-600 leading-relaxed max-w-3xl mx-auto">
+                    Nous privilégions la proximité, la réactivité et des solutions durables : articles sans emballage superflu, contenants consignés réutilisables et suivi d'entretien rigoureux.
+                </p>
+            </section>
+
+            <!-- PÔLES D'ACTIVITÉ & ENGAGEMENTS -->
+            <section class="space-y-5">
+                <div class="border-b border-slate-200 pb-3 text-center">
+                    <h2 class="text-xl font-bold text-slate-900">Nos pôles &amp; engagements</h2>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="surface-card p-6 space-y-3 flex flex-col justify-between text-center items-center">
+                        <div class="space-y-3 flex flex-col items-center">
+                            <div class="w-11 h-11 rounded-lg badge-accent flex items-center justify-center">
+                                <i class="fa-solid fa-wrench text-base"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Service maintenance</h3>
+                            <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                Entretien, suivi et interventions de maintenance pour assurer la continuité et la fiabilité de vos équipements.
+                            </p>
+                        </div>
+                        <a href="maintenance.html" class="text-xs font-bold text-[#F57927] hover:underline inline-flex items-center gap-1.5 pt-2">
+                            <span>Découvrir la maintenance</span>
+                            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+
+                    <div class="surface-card p-6 space-y-3 flex flex-col justify-between text-center items-center">
+                        <div class="space-y-3 flex flex-col items-center">
+                            <div class="w-11 h-11 rounded-lg badge-accent flex items-center justify-center">
+                                <i class="fa-solid fa-shield-halved text-base"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Qualité professionnelle</h3>
+                            <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                Des produits sélectionnés pour leur efficacité, leur sécurité et leur durabilité.
+                            </p>
+                        </div>
+                        <a href="packs_2.html" class="text-xs font-bold text-[#F57927] hover:underline inline-flex items-center gap-1.5 pt-2">
+                            <span>Voir le catalogue</span>
+                            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+
+                    <div class="surface-card p-6 space-y-3 flex flex-col justify-between text-center items-center">
+                        <div class="space-y-3 flex flex-col items-center">
+                            <div class="w-11 h-11 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
+                                <i class="fa-solid fa-leaf text-base"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Éco-responsabilité</h3>
+                            <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                Vrac/sans emballage, matériaux recyclés et contenants en verre consignés et réutilisables.
+                            </p>
+                        </div>
+                        <a href="faq.html" class="text-xs font-bold text-slate-700 hover:text-[#F57927] inline-flex items-center gap-1.5 pt-2">
+                            <span>Consulter la FAQ</span>
+                            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+
+                    <div class="surface-card p-6 space-y-3 flex flex-col justify-between text-center items-center">
+                        <div class="space-y-3 flex flex-col items-center">
+                            <div class="w-11 h-11 rounded-lg badge-accent flex items-center justify-center">
+                                <i class="fa-solid fa-truck-fast text-base"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900">Proximité locale</h3>
+                            <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                Interventions et livraisons organisées depuis Duppigheim sur des zones de proximité (&lt; 1 km, &lt; 10 km, &lt; 20 km).
+                            </p>
+                        </div>
+                        <a href="contact.html" class="text-xs font-bold text-[#F57927] hover:underline inline-flex items-center gap-1.5 pt-2">
+                            <span>Nous contacter</span>
+                            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER (NOIR & ORANGE) -->
+        <footer class="site-footer py-8 text-center text-xs shrink-0">
+            <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p>&copy; 2026 CAZMAT (Duppigheim). Tous droits réservés.</p>
+                <div class="flex gap-6">
+                    <a href="mentions-legales.html">Mentions légales</a>
+                    <a href="cgv.html">CGV</a>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        (function () {
+            function playPageEnterTransition() {
+                const overlay = document.getElementById('combo-exit-overlay');
+                const wrap = document.getElementById('page-enter-wrap');
+                const label = document.getElementById('page-transition-title');
+
+                if (overlay) {
+                    overlay.classList.remove('is-hidden');
+                }
+                if (wrap) {
+                    wrap.classList.remove('is-ready');
+                }
+
+                try {
+                    const savedTitle = sessionStorage.getItem('cazmatTransitionTitle');
+                    if (savedTitle && label) {
+                        label.textContent = savedTitle;
+                        sessionStorage.removeItem('cazmatTransitionTitle');
+                    }
+                } catch (e) {}
+
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            if (wrap) wrap.classList.add('is-ready');
+                            if (overlay) overlay.classList.add('is-hidden');
+                        });
+                    });
+                }, 1150);
+            }
+
+            window.addEventListener('DOMContentLoaded', playPageEnterTransition);
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    playPageEnterTransition();
+                }
+            });
+        })();
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+
+            menu.classList.toggle('hidden');
+
+            if (menu.classList.contains('hidden')) {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            }
+        }
+    </script>
+</body>
+</html>

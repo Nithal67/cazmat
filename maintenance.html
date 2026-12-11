@@ -1,259 +1,685 @@
 <!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CAZMAT | Maintenance & Réparation</title>
+    <title>CAZMAT | Maintenance &amp; Réparation</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Montserrat"', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            red: '#F57927',
-                            dark: '#0A0A0A',
-                            card: '#121212',
-                            border: '#262626'
-                        }
-                    }
-                }
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- TRANSITION D'ENTRÉE LONGUE À L'ARRIVÉE SUR LA PAGE --- */
+        .page-enter-wrap {
+            opacity: 0.12;
+            transform: scale(0.97) translate3d(0, 22px, 0);
+            transition:
+                opacity 1.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 2.25s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .page-enter-wrap.is-ready {
+            opacity: 1;
+            transform: scale(1) translate3d(0, 0, 0);
+        }
+
+        .combo-exit-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+            opacity: 1;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 82% 85%, rgba(245, 121, 39, 0.95) 0%, rgba(245, 121, 39, 0.25) 38%, transparent 65%),
+                linear-gradient(135deg, #0a0a0a 0%, #18181b 100%);
+            transform: translate3d(0, 0, 0) scale(1);
+            transition:
+                opacity 2.05s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 2.45s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .combo-exit-overlay.is-hidden {
+            opacity: 0;
+            transform: translate3d(0, -100%, 0) scale(1.06);
+        }
+
+        .combo-exit-badge {
+            text-align: center;
+            color: #ffffff;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            transition:
+                opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .combo-exit-overlay.is-hidden .combo-exit-badge {
+            opacity: 0;
+            transform: translate3d(0, -26px, 0) scale(0.95);
+        }
+
+        /* --- SCÈNE À 3 SLIDES INDÉPENDANTES (PAS DE SCROLL CONTINU) --- */
+        .slides-viewport {
+            position: relative;
+            flex: 1 1 auto;
+            height: calc(100dvh - 5rem);
+            min-height: 520px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .deck-slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate3d(0, 100%, 0);
+            transition:
+                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 1.15s;
+            will-change: transform, opacity;
+            z-index: 1;
+        }
+
+        .deck-slide.is-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate3d(0, 0, 0);
+            transition:
+                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 0s;
+            z-index: 10;
+        }
+
+        /* Quand on scroll vers le bas : la slide sort vers le haut */
+        .deck-slide.is-exit-up {
+            opacity: 0;
+            visibility: visible;
+            pointer-events: none;
+            transform: translate3d(0, -100%, 0);
+            transition:
+                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 1.15s;
+            z-index: 5;
+        }
+
+        /* Quand on remonte : la slide sort vers le bas et la précédente revient d'en haut */
+        .deck-slide.is-exit-down {
+            opacity: 0;
+            visibility: visible;
+            pointer-events: none;
+            transform: translate3d(0, 100%, 0);
+            transition:
+                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 1.15s;
+            z-index: 5;
+        }
+
+        .deck-slide.is-from-top {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate3d(0, -100%, 0);
+            transition: none;
+            z-index: 1;
+        }
+
+        .deck-slide.is-from-bottom {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate3d(0, 100%, 0);
+            transition: none;
+            z-index: 1;
+        }
+
+        /* Indicateur discret de slides à droite */
+        .slide-dots {
+            position: fixed;
+            right: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 35;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .slide-dot-btn {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1.5px solid #f57927;
+            background-color: rgba(10, 10, 10, 0.5);
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.25s ease, background-color 0.25s ease;
+        }
+
+        .slide-dot-btn.is-current {
+            background-color: #f57927;
+            transform: scale(1.35);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter-wrap,
+            .combo-exit-overlay,
+            .deck-slide {
+                transition: none !important;
             }
         }
-    </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </style>
 </head>
-<body class="bg-brand-dark text-gray-200 font-sans antialiased flex flex-col min-h-screen">
-
-<!-- NAVIGATION -->
-    <header class="bg-black/90 backdrop-blur-md sticky top-0 z-50 border-b border-brand-border">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
-            <!-- LOGO -->
-            <a href="index.html" class="flex items-center gap-3 group">
-                <img src="images/logo.png" alt="Logo CAZMAT" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-300">
-                <span class="font-bold tracking-wider text-white text-xl uppercase">CAZMAT</span>
-            </a>
-
-            <!-- MENU ORDINATEUR -->
-            <nav class="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-gray-300">
-                <a href="index.html" class="hover:text-brand-red transition-colors">Accueil</a>
-                <a href="packs.html" class="hover:text-brand-red font-bold">Catalogue</a>
-                <a href="maintenance.html" class="text-brand-red transition-colors">Maintenance</a>
-                <a href="faq.html" class="hover:text-brand-red transition-colors">FAQ</a>
-                <a href="contact.html" class="hover:text-brand-red transition-colors">Contact</a>
-            </nav>
-
-            <!-- BOUTON BURGER (TÉLÉPHONE) -->
-            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="md:hidden text-white hover:text-brand-red text-2xl focus:outline-none p-2">
-                <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
-            </button>
-        </div>
-
-        <!-- MENU DÉROULANT (TÉLÉPHONE) -->
-        <div id="mobile-menu" class="hidden md:hidden bg-brand-card border-b border-brand-border px-6 py-6 space-y-4">
-            <nav class="flex flex-col space-y-4 text-xs font-semibold uppercase tracking-widest text-gray-300">
-                <a href="index.html" class="hover:text-brand-red transition-colors py-1">Accueil</a>
-                <a href="packs.html" class="hover:text-brand-red font-bold py-1">Catalogue</a>
-                <a href="maintenance.html" class="text-brand-red transition-colors py-1">Maintenance</a>
-                <a href="faq.html" class="hover:text-brand-red transition-colors py-1">FAQ</a>
-                <a href="contact.html" class="hover:text-brand-red transition-colors py-1">Contact</a>
-            </nav>
-        </div>
-    </header>
-
-    <main class="flex-grow py-16 px-6 max-w-6xl mx-auto w-full space-y-20">
-        <div class="grid md:grid-cols-2 gap-12 items-center">
-            <div class="space-y-6">
-                </span>
-                <h1 class="text-3xl md:text-5xl font-extrabold uppercase tracking-tight text-white">Maintenance & Réparation</h1>
-                <p class="text-gray-300 text-sm font-light leading-relaxed">
-                    Basé à Duppigheim, l'atelier vous accompagne pour diagnostiquer, entretenir et réparer vos matériels afin de prolonger leur durée de vie.
-                </p>
-                <div class="flex flex-wrap gap-4 pt-2">
-                    <a href="contact.html" class="bg-brand-red hover:bg-red-700 text-white px-8 py-4 text-xs font-bold uppercase tracking-widest transition duration-300 shadow-lg shadow-brand-red/20 inline-flex items-center gap-3">
-                        <i class="fa-solid fa-envelope"></i>
-                        <span>Demander un devis</span>
-                    </a>
-                    <button onclick="openReparationsModal()" class="bg-brand-card border border-brand-border hover:border-brand-red text-white px-8 py-4 text-xs font-bold uppercase tracking-widest transition duration-300 inline-flex items-center gap-3">
-                        <i class="fa-solid fa-folder-open text-brand-red"></i>
-                        <span>Mes réparations</span>
-                    </button>
-                </div>
-            </div>
-            <div class="border border-brand-border bg-brand-card overflow-hidden shadow-2xl">
-                <img src="images/atelier.jpeg" alt="Atelier CAZMAT" class="object-cover w-full h-[360px] filter brightness-90">
-            </div>
-        </div>
-
-        <div class="space-y-6">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-gray-400">Domaines d'intervention</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-brand-card border border-brand-border p-6 flex items-center gap-4 hover:border-brand-red/50 transition duration-300">
-                    <div class="w-10 h-10 bg-black/60 border border-brand-border text-brand-red flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-laptop text-sm"></i>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-white">Informatique & PC</span>
-                </div>
-                <div class="bg-brand-card border border-brand-border p-6 flex items-center gap-4 hover:border-brand-red/50 transition duration-300">
-                    <div class="w-10 h-10 bg-black/60 border border-brand-border text-brand-red flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-microchip text-sm"></i>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-white">Électronique</span>
-                </div>
-                <div class="bg-brand-card border border-brand-border p-6 flex items-center gap-4 hover:border-brand-red/50 transition duration-300">
-                    <div class="w-10 h-10 bg-black/60 border border-brand-border text-brand-red flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-gears text-sm"></i>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-white">Électromécanique</span>
-                </div>
-                <div class="bg-brand-card border border-brand-border p-6 flex items-center gap-4 hover:border-brand-red/50 transition duration-300">
-                    <div class="w-10 h-10 bg-black/60 border border-brand-border text-brand-red flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-plug text-sm"></i>
-                    </div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-white">Petit électroménager</span>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <div id="reparations-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-brand-card border border-brand-border p-8 max-w-3xl w-full shadow-2xl space-y-6 relative max-h-[85vh] flex flex-col">
-            <div class="flex justify-between items-center pb-4 border-b border-brand-border shrink-0">
-                <div class="flex items-center gap-4">
-                    <button id="back-folders-btn" onclick="showFolderList()" class="hidden text-brand-red hover:text-white text-xs font-bold uppercase tracking-wider transition">
-                        <i class="fa-solid fa-arrow-left mr-1"></i> Retour
-                    </button>
-                    <h3 id="modal-title" class="font-bold text-xs uppercase tracking-widest text-white">Sélectionnez un dossier</h3>
-                </div>
-                <button onclick="closeReparationsModal()" class="text-gray-400 hover:text-white text-sm"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <div id="folders-view" class="grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-y-auto pr-1">
-                <div class="text-gray-400 text-xs text-center py-8 col-span-2 uppercase tracking-wider">
-                    <i class="fa-solid fa-circle-notch fa-spin text-brand-red mr-2"></i> Chargement...
-                </div>
-            </div>
-
-            <div id="media-view" class="hidden space-y-6 overflow-y-auto pr-1">
-                <div id="media-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
-                <div id="folder-details-box" class="bg-black/60 border border-brand-border p-5 space-y-2">
-                    <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-circle-info text-brand-red"></i> Diagnostic & Intervention
-                    </h4>
-                    <p id="folder-details-text" class="text-xs text-gray-300 leading-relaxed font-light"></p>
-                </div>
-            </div>
-
-            <button onclick="closeReparationsModal()" class="w-full bg-brand-red hover:bg-red-700 text-white py-3 text-xs font-bold uppercase tracking-widest transition duration-300 shrink-0">Fermer</button>
+<body>
+    <!-- RIDEAU DE TRANSITION D'ENTRÉE SUR LA PAGE -->
+    <div id="combo-exit-overlay" class="combo-exit-overlay" aria-hidden="true">
+        <div class="combo-exit-badge space-y-2 px-6">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#F57927] block">
+                CAZMAT · Duppigheim
+            </span>
+            <p id="page-transition-title" class="text-2xl sm:text-4xl font-bold tracking-tight">
+                Maintenance
+            </p>
         </div>
     </div>
 
-    <div id="media-lightbox" class="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4 hidden" onclick="closeMediaLightbox()">
-        <div class="relative max-w-4xl w-full flex flex-col items-center">
-            <button onclick="closeMediaLightbox()" class="absolute -top-10 right-0 text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
-            <div id="lightbox-content-container" class="w-full flex justify-center"></div>
-        </div>
-    </div>
+    <div id="page-enter-wrap" class="page-enter-wrap flex flex-col min-h-screen">
 
-<footer class="bg-black text-gray-500 py-10 text-center text-xs uppercase tracking-widest border-t border-brand-border mt-auto space-y-3">
-        <p>&copy; 2026 - CAZMAT (Duppigheim). Tous droits réservés.</p>
-        <div class="flex justify-center gap-6 text-[11px]">
-            <a href="mentions-legales.html" class="hover:text-brand-red transition-colors">Mentions Légales</a>
-            <a href="cgv.html" class="hover:text-brand-red transition-colors">CGV</a>
+        <!-- NAVIGATION (NOIR & ORANGE) -->
+        <header class="site-header shrink-0">
+            <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <img src="images/logo.png" alt="Logo CAZMAT" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-300">
+                    <span class="font-bold tracking-wider text-white text-xl uppercase">CAZMAT</span>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="nav-link">Nos services</a>
+                    <a href="qui-sommes-nous.html" class="nav-link">Qui sommes nous</a>
+                    <a href="faq.html" class="nav-link">FAQ</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </nav>
+
+                <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="md:hidden text-white hover:text-[#F57927] text-2xl focus:outline-none p-2">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div id="mobile-menu" class="hidden md:hidden mobile-drawer px-6 py-5">
+                <nav class="flex flex-col space-y-3">
+                    <a href="index.html" class="nav-link">Nos services</a>
+                    <a href="qui-sommes-nous.html" class="nav-link">Qui sommes nous</a>
+                    <a href="faq.html" class="nav-link">FAQ</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- NAVIGATION LATÉRALE PAR SLIDE -->
+        <div class="slide-dots" aria-label="Navigation entre les slides">
+            <button type="button" class="slide-dot-btn is-current" onclick="goToSlide(0)" aria-label="Slide 1 : Maintenance & Réparation"></button>
+            <button type="button" class="slide-dot-btn" onclick="goToSlide(1)" aria-label="Slide 2 : Ce que je fais et Tarifs"></button>
+            <button type="button" class="slide-dot-btn" onclick="goToSlide(2)" aria-label="Slide 3 : Portfolio"></button>
         </div>
-    </footer>
+
+        <!-- SCÈNE DES 3 SLIDES INDÉPENDANTES -->
+        <main id="slides-viewport" class="slides-viewport">
+
+            <!-- SLIDE 1 : GRANDE IMAGE + TEXTE + BOUTON DEMANDER UN DEVIS -->
+            <section id="maintenance-slide-1" class="deck-slide is-active bg-slate-950 flex flex-col justify-end" data-slide-index="0">
+                <img src="images/maintenance.jpeg" alt="Atelier de maintenance CAZMAT à Duppigheim" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20 pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-6xl w-full mx-auto px-6 md:px-12 py-12 md:py-16 space-y-4">
+                    <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white">
+                        Maintenance &amp; Réparation
+                    </h1>
+                    <p class="text-slate-100 text-sm sm:text-base md:text-lg max-w-3xl leading-relaxed">
+                        Diagnostic, entretien et réparation de vos équipements informatiques, électroniques, électromécaniques et petit électroménager à Duppigheim.
+                    </p>
+                    <div class="pt-2 flex flex-wrap items-center gap-4">
+                        <a href="contact.html" class="btn-primary px-7 py-3.5 inline-flex items-center gap-2">
+                            <i class="fa-solid fa-envelope text-xs"></i>
+                            <span>Demander un devis</span>
+                        </a>
+                        <p class="text-xs sm:text-sm text-slate-200 inline-flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-down text-[#F57927] text-xs"></i>
+                            <span>Descendez pour voir nos tarifs</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2 : CE QUE JE FAIS & TARIFS -->
+            <section id="maintenance-slide-2" class="deck-slide is-from-bottom bg-[#f8fafc] py-10 md:py-14 px-6" data-slide-index="1">
+                <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
+
+                    <!-- CE QUE JE FAIS -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="space-y-1">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-[#F57927]">Slide 2 / 3 · Savoir-faire</span>
+                            <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Ce que je fais</h2>
+                            <p class="text-sm text-slate-600">
+                                Intervention sur différents types de matériels, du diagnostic jusqu'au remplacement de composants.
+                            </p>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="surface-card p-5 space-y-2">
+                                <div class="w-10 h-10 rounded-lg badge-accent flex items-center justify-center">
+                                    <i class="fa-solid fa-laptop text-sm"></i>
+                                </div>
+                                <h3 class="font-semibold text-base text-slate-900">Informatique &amp; PC</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Nettoyage interne, pâte thermique, remplacement d'écran, batterie, SSD et optimisation système.
+                                </p>
+                            </div>
+
+                            <div class="surface-card p-5 space-y-2">
+                                <div class="w-10 h-10 rounded-lg badge-accent flex items-center justify-center">
+                                    <i class="fa-solid fa-gears text-sm"></i>
+                                </div>
+                                <h3 class="font-semibold text-base text-slate-900">Électromécanique</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Remise en état de moteurs, engrenages, mécanismes bloqués, capteurs et pièces d'usure ( tondeuse, taille haie..).
+                                </p>
+                            </div>
+
+                            <div class="surface-card p-5 space-y-2">
+                                <div class="w-10 h-10 rounded-lg badge-accent flex items-center justify-center">
+                                    <i class="fa-solid fa-plug text-sm"></i>
+                                </div>
+                                <h3 class="font-semibold text-base text-slate-900">Petit électroménager</h3>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Maintenance et réparation cafetières, aspirateurs, grille-pains, robots de cuisine...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TARIFS -->
+                    <div class="lg:col-span-5 surface-card p-6 md:p-7 space-y-5">
+                        <div class="border-b border-slate-200 pb-3">
+                            <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Tarifs</h2>
+                            <p class="text-xs text-slate-500 mt-1">Devis transparent communiqué avant toute intervention.</p>
+                        </div>
+
+                        <div class="divide-y divide-slate-100 text-sm">
+                            <div class="py-2.5 flex justify-between items-start gap-4">
+                                <div>
+                                    <p class="font-semibold text-slate-900">Diagnostic &amp; devis</p>
+                                </div>
+                                <span class="font-bold text-[#F57927] shrink-0">5,00 €</span>
+                            </div>
+
+                            <div class="py-2.5 flex justify-between items-start gap-4">
+                                <div>
+                                    <p class="font-semibold text-slate-900">Main-d'œuvre atelier</p>
+                                    <p class="text-xs text-slate-500">Par heure d'intervention technique</p>
+                                </div>
+                                <span class="font-bold text-slate-900 shrink-0">20,00 € / h</span>
+                            </div>
+
+                            <div class="py-2.5 flex justify-between items-start gap-4">
+                                <div>
+                                    <p class="font-semibold text-slate-900">Entretien PC complet</p>
+                                    <p class="text-xs text-slate-500">Dépoussiérage, pâte thermique &amp; mise à jour</p>
+                                </div>
+                                <span class="font-bold text-slate-900 shrink-0">30,00 €</span>
+                            </div>
+
+                            <div class="py-2.5 flex justify-between items-start gap-4">
+                                <div>
+                                    <p class="font-semibold text-slate-900">Pièces détachées</p>
+                                    <p class="text-xs text-slate-500">Facturées selon devis préalable</p>
+                                </div>
+                                <span class="font-semibold text-slate-600 text-xs shrink-0">Sur devis</span>
+                            </div>
+                        </div>
+
+                        <div class="surface-muted p-3 text-xs text-slate-600 flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-info text-[#F57927] mt-0.5"></i>
+                            <span>Dépôt à l'atelier à Duppigheim ou récupération possible à domicile dans un rayon de 20 km.</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <a href="contact.html" class="btn-primary flex-1 py-3 px-4 inline-flex items-center justify-center gap-2">
+                                <span>Demander un devis</span>
+                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+                            <p class="text-xs text-slate-600 inline-flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-down text-[#F57927] text-xs"></i>
+                                <span>Descendez pour découvrir nos réalisations précédentes</span>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SLIDE 3 : PORTFOLIO DE MES RÉPARATIONS -->
+            <section id="maintenance-slide-3" class="deck-slide is-from-bottom bg-white py-10 md:py-14 px-6" data-slide-index="2">
+                <div class="max-w-6xl mx-auto space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+                        <div class="space-y-1">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-[#F57927]">Slide 3 / 3 · Réalisations</span>
+                            <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Portfolio de mes réparations</h2>
+                            <p class="text-sm text-slate-600">
+                                Exemples concrets d'interventions réalisées à l'atelier. Cliquez sur un dossier pour voir les photos, vidéos et le diagnostic.
+                            </p>
+                        </div>
+                        <button type="button" onclick="prevSlide()" class="btn-secondary px-4 py-2.5 inline-flex items-center gap-2 self-start sm:self-auto">
+                            <i class="fa-solid fa-arrow-up text-xs"></i>
+                            <span>Remonter</span>
+                        </button>
+                    </div>
+
+                    <div id="portfolio-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2 lg:col-span-3">
+                            <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement du portfolio...
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- MODALE DÉTAILS D'UNE RÉPARATION -->
+        <div id="reparation-detail-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden" onclick="closeReparationModal()">
+            <div class="modal-panel p-6 md:p-8 max-w-3xl w-full space-y-5 relative max-h-[88vh] flex flex-col" onclick="event.stopPropagation()">
+                <div class="flex justify-between items-center pb-4 border-b border-slate-200 shrink-0">
+                    <h3 id="modal-folder-title" class="font-bold text-lg text-slate-900">Détails de l'intervention</h3>
+                    <button type="button" onclick="closeReparationModal()" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="space-y-5 overflow-y-auto pr-1">
+                    <div id="modal-media-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+
+                    <div id="modal-details-box" class="surface-muted p-4 space-y-1.5">
+                        <h4 class="text-xs font-semibold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-[#F57927]"></i> Diagnostic &amp; Intervention
+                        </h4>
+                        <p id="modal-details-text" class="text-xs text-slate-600 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <button type="button" onclick="closeReparationModal()" class="btn-primary w-full py-3 shrink-0">Fermer</button>
+            </div>
+        </div>
+
+        <!-- LIGHTBOX MÉDIA -->
+        <div id="media-lightbox" class="fixed inset-0 bg-slate-950/90 z-50 flex items-center justify-center p-4 hidden" onclick="closeMediaLightbox()">
+            <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+                <button type="button" onclick="closeMediaLightbox()" aria-label="Fermer l'aperçu" class="mb-3 self-end text-white hover:text-[#F57927] text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div id="lightbox-content-container" class="w-full flex justify-center"></div>
+            </div>
+        </div>
+
+        <!-- FOOTER (NOIR & ORANGE) -->
+        <footer class="site-footer py-4 text-center text-xs shrink-0">
+            <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-4">
+                <p>&copy; 2026 CAZMAT (Duppigheim). Tous droits réservés.</p>
+                <div class="flex gap-6">
+                    <a href="mentions-legales.html">Mentions légales</a>
+                    <a href="cgv.html">CGV</a>
+                </div>
+            </div>
+        </footer>
+
+    </div>
 
     <script>
+        // Transition d'entrée longue : le dégradé + texte restent affichés plus longtemps avant de s'effacer
+        (function () {
+            function playPageEnterTransition() {
+                const overlay = document.getElementById('combo-exit-overlay');
+                const wrap = document.getElementById('page-enter-wrap');
+                const label = document.getElementById('page-transition-title');
+
+                if (overlay) {
+                    overlay.classList.remove('is-hidden');
+                }
+                if (wrap) {
+                    wrap.classList.remove('is-ready');
+                }
+
+                try {
+                    const savedTitle = sessionStorage.getItem('cazmatTransitionTitle');
+                    if (savedTitle && label) {
+                        label.textContent = savedTitle;
+                        sessionStorage.removeItem('cazmatTransitionTitle');
+                    }
+                } catch (e) {}
+
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            if (wrap) wrap.classList.add('is-ready');
+                            if (overlay) overlay.classList.add('is-hidden');
+                        });
+                    });
+                }, 1150);
+            }
+
+            window.addEventListener('DOMContentLoaded', playPageEnterTransition);
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    playPageEnterTransition();
+                }
+            });
+        })();
 
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');
             const icon = document.getElementById('mobile-menu-icon');
-            
             menu.classList.toggle('hidden');
-            
-            if (menu.classList.contains('hidden')) {
-                icon.classList.remove('fa-xmark');
-                icon.classList.add('fa-bars');
-            } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-xmark');
-            }
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
         }
-        
+
+        // --- GESTION DES 3 SLIDES INDÉPENDANTES (SCROLL VERS LE BAS / REMONTER VERS LE HAUT) ---
+        const slides = Array.from(document.querySelectorAll('.deck-slide'));
+        const dots = Array.from(document.querySelectorAll('.slide-dot-btn'));
+        let activeSlideIdx = 0;
+        let slideAnimating = false;
+        let wheelLockTimer = null;
+
+        function syncDots(idx) {
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('is-current', i === idx);
+            });
+        }
+
+        function goToSlide(targetIdx) {
+            if (slideAnimating) return;
+            if (targetIdx < 0 || targetIdx >= slides.length || targetIdx === activeSlideIdx) return;
+
+            slideAnimating = true;
+            const goingDown = targetIdx > activeSlideIdx;
+            const currentEl = slides[activeSlideIdx];
+            const nextEl = slides[targetIdx];
+
+            nextEl.classList.remove('is-active', 'is-exit-up', 'is-exit-down', 'is-from-top', 'is-from-bottom');
+            nextEl.scrollTop = 0;
+            nextEl.classList.add(goingDown ? 'is-from-bottom' : 'is-from-top');
+
+            currentEl.classList.remove('is-active', 'is-from-top', 'is-from-bottom');
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    currentEl.classList.add(goingDown ? 'is-exit-up' : 'is-exit-down');
+                    nextEl.classList.remove('is-from-top', 'is-from-bottom');
+                    nextEl.classList.add('is-active');
+
+                    activeSlideIdx = targetIdx;
+                    syncDots(activeSlideIdx);
+                });
+            });
+
+            setTimeout(() => {
+                currentEl.classList.remove('is-exit-up', 'is-exit-down');
+                currentEl.classList.add(goingDown ? 'is-from-top' : 'is-from-bottom');
+                slideAnimating = false;
+            }, 1180);
+        }
+
+        function nextSlide() {
+            goToSlide(activeSlideIdx + 1);
+        }
+
+        function prevSlide() {
+            goToSlide(activeSlideIdx - 1);
+        }
+
+        window.addEventListener('wheel', (e) => {
+            const detailModal = document.getElementById('reparation-detail-modal');
+            const lightbox = document.getElementById('media-lightbox');
+            if ((detailModal && !detailModal.classList.contains('hidden')) || (lightbox && !lightbox.classList.contains('hidden'))) {
+                return;
+            }
+
+            if (Math.abs(e.deltaY) < 18) return;
+
+            const currentSlide = slides[activeSlideIdx];
+            const atBottom = currentSlide.scrollTop + currentSlide.clientHeight >= currentSlide.scrollHeight - 4;
+            const atTop = currentSlide.scrollTop <= 4;
+
+            if (e.deltaY > 0 && atBottom && activeSlideIdx < slides.length - 1) {
+                e.preventDefault();
+                if (!wheelLockTimer && !slideAnimating) {
+                    nextSlide();
+                    wheelLockTimer = setTimeout(() => { wheelLockTimer = null; }, 550);
+                }
+            } else if (e.deltaY < 0 && atTop && activeSlideIdx > 0) {
+                e.preventDefault();
+                if (!wheelLockTimer && !slideAnimating) {
+                    prevSlide();
+                    wheelLockTimer = setTimeout(() => { wheelLockTimer = null; }, 550);
+                }
+            }
+        }, { passive: false });
+
+        let touchStartY = 0;
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length === 1) {
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || !e.changedTouches.length) return;
+            const deltaY = touchStartY - e.changedTouches[0].clientY;
+            if (Math.abs(deltaY) < 55) return;
+
+            const currentSlide = slides[activeSlideIdx];
+            const atBottom = currentSlide.scrollTop + currentSlide.clientHeight >= currentSlide.scrollHeight - 4;
+            const atTop = currentSlide.scrollTop <= 4;
+
+            if (deltaY > 0 && atBottom) {
+                nextSlide();
+            } else if (deltaY < 0 && atTop) {
+                prevSlide();
+            }
+        }, { passive: true });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                const currentSlide = slides[activeSlideIdx];
+                if (currentSlide.scrollTop + currentSlide.clientHeight >= currentSlide.scrollHeight - 4) {
+                    e.preventDefault();
+                    nextSlide();
+                }
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                const currentSlide = slides[activeSlideIdx];
+                if (currentSlide.scrollTop <= 4) {
+                    e.preventDefault();
+                    prevSlide();
+                }
+            }
+        });
+
         let reparationsData = {};
 
-        async function loadReparationsData() {
+        async function loadPortfolio() {
+            const grid = document.getElementById('portfolio-grid');
             try {
                 const response = await fetch('realisations.json');
                 if (!response.ok) throw new Error("Fichier introuvable");
                 reparationsData = await response.json();
+
+                const keys = Object.keys(reparationsData);
+                if (keys.length === 0) {
+                    grid.innerHTML = `<p class="text-sm text-slate-500 col-span-full text-center py-6">Aucune réparation publiée pour le moment.</p>`;
+                    return;
+                }
+
+                grid.innerHTML = '';
+                keys.forEach((key) => {
+                    const folder = reparationsData[key];
+                    const firstImage = folder.items.find(item => item.type === 'image');
+                    const coverHtml = firstImage
+                        ? `<img src="${firstImage.src}" alt="${folder.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
+                        : `<div class="w-full h-full flex items-center justify-center text-slate-400"><i class="fa-solid fa-screwdriver-wrench text-3xl"></i></div>`;
+
+                    grid.innerHTML += `
+                        <article onclick="openReparationDetail('${key}')" class="surface-card-interactive overflow-hidden cursor-pointer flex flex-col justify-between group">
+                            <div>
+                                <div class="h-44 bg-slate-100 overflow-hidden relative">
+                                    ${coverHtml}
+                                    <span class="absolute top-3 right-3 bg-black/75 text-white text-[11px] font-medium px-2.5 py-1 rounded-full">
+                                        ${folder.items.length} média${folder.items.length > 1 ? 's' : ''}
+                                    </span>
+                                </div>
+                                <div class="p-4 space-y-1.5">
+                                    <h3 class="font-semibold text-base text-slate-900 group-hover:text-[#F57927] transition">${folder.title}</h3>
+                                    <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${folder.details || 'Cliquez pour consulter les détails de cette intervention.'}</p>
+                                </div>
+                            </div>
+                            <div class="px-4 pb-4 pt-1 flex items-center justify-between text-xs font-semibold text-[#F57927]">
+                                <span>Voir le dossier</span>
+                                <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                            </div>
+                        </article>
+                    `;
+                });
             } catch (err) {
-                console.error("Erreur chargement realisations.json", err);
+                grid.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 col-span-full text-center">Impossible de charger le portfolio (realisations.json).</div>`;
             }
         }
 
-        document.addEventListener('DOMContentLoaded', loadReparationsData);
-
-        async function openReparationsModal() {
-            document.getElementById('reparations-modal').classList.remove('hidden');
-            if (Object.keys(reparationsData).length === 0) {
-                await loadReparationsData();
-            }
-            renderFolderList();
-        }
-
-        function closeReparationsModal() { document.getElementById('reparations-modal').classList.add('hidden'); }
-
-        function renderFolderList() {
-            const foldersView = document.getElementById('folders-view');
-            foldersView.innerHTML = '';
-            
-            const keys = Object.keys(reparationsData);
-            if (keys.length === 0) {
-                foldersView.innerHTML = `<p class="text-xs text-gray-400 col-span-2 text-center py-4 uppercase">Rien pour le moment.</p>`;
-                return;
-            }
-
-            keys.forEach(key => {
-                const folder = reparationsData[key];
-                foldersView.innerHTML += `
-                    <div onclick="openFolder('${key}')" class="cursor-pointer bg-black/60 border border-brand-border p-5 flex items-center gap-4 hover:border-brand-red transition duration-300 group">
-                        <div class="w-12 h-12 bg-brand-card border border-brand-border text-brand-red flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition duration-300">
-                            <i class="fa-solid fa-folder-open"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-xs uppercase tracking-wider text-white group-hover:text-brand-red transition duration-300">${folder.title}</h4>
-                            <span class="text-[10px] text-gray-500 uppercase tracking-wider">${folder.items.length} fichier(s)</span>
-                        </div>
-                    </div>
-                `;
-            });
-
-            showFolderList();
-        }
-
-        function showFolderList() {
-            document.getElementById('folders-view').classList.remove('hidden');
-            document.getElementById('media-view').classList.add('hidden');
-            document.getElementById('back-folders-btn').classList.add('hidden');
-            document.getElementById('modal-title').textContent = "Sélectionnez un dossier de réparation";
-        }
-
-        function openFolder(folderKey) {
+        function openReparationDetail(folderKey) {
             const folder = reparationsData[folderKey];
             if (!folder) return;
 
-            document.getElementById('folders-view').classList.add('hidden');
-            document.getElementById('media-view').classList.remove('hidden');
-            document.getElementById('back-folders-btn').classList.remove('hidden');
-            document.getElementById('modal-title').textContent = folder.title;
+            document.getElementById('modal-folder-title').textContent = folder.title;
 
-            const detailsText = document.getElementById('folder-details-text');
-            const detailsBox = document.getElementById('folder-details-box');
+            const detailsBox = document.getElementById('modal-details-box');
+            const detailsText = document.getElementById('modal-details-text');
             if (folder.details) {
                 detailsText.textContent = folder.details;
                 detailsBox.classList.remove('hidden');
@@ -261,50 +687,55 @@
                 detailsBox.classList.add('hidden');
             }
 
-            const mediaGrid = document.getElementById('media-grid');
+            const mediaGrid = document.getElementById('modal-media-grid');
             mediaGrid.innerHTML = '';
 
             if (folder.items.length === 0) {
-                mediaGrid.innerHTML = `<p class="text-xs text-gray-400 col-span-3 text-center py-4 uppercase">Rien pour le moment.</p>`;
-                return;
-            }
-
-            folder.items.forEach(item => {
-                if (item.type === 'image') {
-                    mediaGrid.innerHTML += `
-                        <div onclick="openMediaLightbox('image', '${item.src}')" class="cursor-pointer bg-black/60 border border-brand-border overflow-hidden hover:border-brand-red transition duration-300 group">
-                            <div class="h-28 overflow-hidden bg-black flex items-center justify-center">
-                                <img src="${item.src}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                            </div>
-                            <div class="p-2.5">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-white truncate block">${item.name}</span>
-                            </div>
-                        </div>
-                    `;
-                } else if (item.type === 'video') {
-                    mediaGrid.innerHTML += `
-                        <div onclick="openMediaLightbox('video', '${item.src}')" class="cursor-pointer bg-black/60 border border-brand-border overflow-hidden hover:border-brand-red transition duration-300 group relative">
-                            <div class="h-28 overflow-hidden bg-black flex items-center justify-center">
-                                <video src="${item.src}" class="w-full h-full object-cover"></video>
-                                <div class="absolute inset-0 flex items-center justify-center bg-black/40">
-                                    <i class="fa-solid fa-play text-white text-lg"></i>
+                mediaGrid.innerHTML = `<p class="text-xs text-slate-500 col-span-3 text-center py-4">Aucun média dans ce dossier.</p>`;
+            } else {
+                folder.items.forEach(item => {
+                    if (item.type === 'image') {
+                        mediaGrid.innerHTML += `
+                            <div onclick="openMediaLightbox('image', '${item.src}')" class="cursor-pointer surface-card overflow-hidden hover:border-[#F57927] transition group">
+                                <div class="h-32 overflow-hidden bg-slate-100">
+                                    <img src="${item.src}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                </div>
+                                <div class="p-2.5 border-t border-slate-100">
+                                    <span class="text-xs font-medium text-slate-800 truncate block">${item.name}</span>
                                 </div>
                             </div>
-                            <div class="p-2.5">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-white truncate block">${item.name}</span>
+                        `;
+                    } else if (item.type === 'video') {
+                        mediaGrid.innerHTML += `
+                            <div onclick="openMediaLightbox('video', '${item.src}')" class="cursor-pointer surface-card overflow-hidden hover:border-[#F57927] transition group relative">
+                                <div class="h-32 overflow-hidden bg-slate-900">
+                                    <video src="${item.src}" class="w-full h-full object-cover"></video>
+                                    <div class="absolute inset-0 flex items-center justify-center bg-black/30">
+                                        <i class="fa-solid fa-play text-white text-base"></i>
+                                    </div>
+                                </div>
+                                <div class="p-2.5 border-t border-slate-100">
+                                    <span class="text-xs font-medium text-slate-800 truncate block">${item.name}</span>
+                                </div>
                             </div>
-                        </div>
-                    `;
-                }
-            });
+                        `;
+                    }
+                });
+            }
+
+            document.getElementById('reparation-detail-modal').classList.remove('hidden');
+        }
+
+        function closeReparationModal() {
+            document.getElementById('reparation-detail-modal').classList.add('hidden');
         }
 
         function openMediaLightbox(type, src) {
             const container = document.getElementById('lightbox-content-container');
             if (type === 'image') {
-                container.innerHTML = `<img src="${src}" class="max-h-[80vh] max-w-full object-contain border border-brand-border">`;
+                container.innerHTML = `<img src="${src}" class="max-h-[80vh] max-w-full object-contain rounded-lg border border-slate-700">`;
             } else {
-                container.innerHTML = `<video src="${src}" controls autoplay class="max-h-[80vh] max-w-full border border-brand-border"></video>`;
+                container.innerHTML = `<video src="${src}" controls autoplay class="max-h-[80vh] max-w-full rounded-lg border border-slate-700"></video>`;
             }
             document.getElementById('media-lightbox').classList.remove('hidden');
         }
@@ -313,6 +744,11 @@
             document.getElementById('media-lightbox').classList.add('hidden');
             document.getElementById('lightbox-content-container').innerHTML = '';
         }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPortfolio();
+        });
     </script>
 </body>
 </html>
+```[cite: 7]

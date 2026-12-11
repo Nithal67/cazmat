@@ -3,297 +3,459 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CAZMAT | Catalogue & Composition</title>
+    <title>CAZMAT | Catalogue &amp; Composition</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Montserrat"', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            red: '#F57927',
-                            dark: '#0A0A0A',
-                            card: '#121212',
-                            border: '#262626'
-                        }
-                    }
-                }
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* --- TRANSITION D'ENTRÉE LONGUE À L'ARRIVÉE SUR LA PAGE --- */
+        .page-enter-wrap {
+            opacity: 0.12;
+            transform: scale(0.97) translate3d(0, 22px, 0);
+            transition:
+                opacity 1.85s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 2.25s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .page-enter-wrap.is-ready {
+            opacity: 1;
+            transform: scale(1) translate3d(0, 0, 0);
+        }
+
+        .combo-exit-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+            opacity: 1;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 82% 85%, rgba(245, 121, 39, 0.95) 0%, rgba(245, 121, 39, 0.25) 38%, transparent 65%),
+                linear-gradient(135deg, #0a0a0a 0%, #18181b 100%);
+            transform: translate3d(0, 0, 0) scale(1);
+            transition:
+                opacity 2.05s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 2.45s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .combo-exit-overlay.is-hidden {
+            opacity: 0;
+            transform: translate3d(0, -100%, 0) scale(1.06);
+        }
+
+        .combo-exit-badge {
+            text-align: center;
+            color: #ffffff;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            transition:
+                opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .combo-exit-overlay.is-hidden .combo-exit-badge {
+            opacity: 0;
+            transform: translate3d(0, -26px, 0) scale(0.95);
+        }
+
+        /* Carte catalogue épurée : bloc blanc titre+prix au-dessus, très grande photo sans contour */
+        .catalog-tile {
+            background-color: transparent;
+            border: none;
+            box-shadow: none;
+            border-radius: 0;
+            overflow: hidden;
+        }
+
+        .catalog-header-white {
+            background-color: #ffffff;
+            padding: 14px 16px;
+        }
+
+        .catalog-photo-frameless {
+            width: 100%;
+            height: 27rem;
+            overflow: hidden;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            border-radius: 0;
+        }
+
+        @media (min-width: 640px) {
+            .catalog-photo-frameless {
+                height: 31rem;
             }
         }
-    </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        #modal-img-container {
-            overflow: hidden;
-            position: relative;
-            cursor: zoom-in;
+
+        /* Fiche produit centrée sur l'écran visible (viewport), quel que soit le scroll */
+        #product-pop-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background-color: rgba(2, 6, 23, 0.55);
         }
-        #modal-prod-img {
-            transition: transform 0.1s ease-out;
-            transform-origin: center center;
+
+        #product-pop-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 81;
+            background-color: #ffffff;
+            color: #0f172a;
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.45);
+            width: min(72rem, calc(100vw - 1.5rem));
+            max-height: calc(100dvh - 1.5rem);
+            overflow-y: auto;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter-wrap,
+            .combo-exit-overlay {
+                transition: none !important;
+            }
         }
     </style>
 </head>
-<body class="bg-brand-dark text-gray-200 font-sans antialiased flex flex-col min-h-screen">
-
-<!-- NAVIGATION -->
-    <header class="bg-black/90 backdrop-blur-md sticky top-0 z-50 border-b border-brand-border">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
-            <!-- LOGO -->
-            <a href="index.html" class="flex items-center gap-3 group">
-                <img src="images/logo.png" alt="Logo CAZMAT" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-300">
-                <span class="font-bold tracking-wider text-white text-xl uppercase">CAZMAT</span>
-            </a>
-
-            <!-- MENU ORDINATEUR -->
-            <nav class="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-widest text-gray-300">
-                <a href="index.html" class="hover:text-brand-red transition-colors">Accueil</a>
-                <a href="packs.html" class="text-brand-red font-bold">Catalogue</a>
-                <a href="maintenance.html" class="hover:text-brand-red transition-colors">Maintenance</a>
-                <a href="faq.html" class="hover:text-brand-red transition-colors">FAQ</a>
-                <a href="contact.html" class="hover:text-brand-red transition-colors">Contact</a>
-            </nav>
-
-            <!-- BOUTON BURGER (TÉLÉPHONE) -->
-            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="md:hidden text-white hover:text-brand-red text-2xl focus:outline-none p-2">
-                <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
-            </button>
+<body>
+    <!-- RIDEAU DE TRANSITION D'ENTRÉE SUR LA PAGE -->
+    <div id="combo-exit-overlay" class="combo-exit-overlay" aria-hidden="true">
+        <div class="combo-exit-badge space-y-2 px-6">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#F57927] block">
+                CAZMAT · Duppigheim
+            </span>
+            <p id="page-transition-title" class="text-2xl sm:text-4xl font-bold tracking-tight">
+                Catalogue
+            </p>
         </div>
-
-        <!-- MENU DÉROULANT (TÉLÉPHONE) -->
-        <div id="mobile-menu" class="hidden md:hidden bg-brand-card border-b border-brand-border px-6 py-6 space-y-4">
-            <nav class="flex flex-col space-y-4 text-xs font-semibold uppercase tracking-widest text-gray-300">
-                <a href="index.html" class="hover:text-brand-red transition-colors py-1">Accueil</a>
-                <a href="packs.html" class="text-brand-red font-bold py-1">Catalogue</a>
-                <a href="maintenance.html" class="hover:text-brand-red transition-colors py-1">Maintenance</a>
-                <a href="faq.html" class="hover:text-brand-red transition-colors py-1">FAQ</a>
-                <a href="contact.html" class="hover:text-brand-red transition-colors py-1">Contact</a>
-            </nav>
-        </div>
-    </header>
-    </header>
-
-    <!-- MAIN -->
-    <main class="flex-grow py-12 px-6 max-w-7xl mx-auto w-full space-y-10">
-        
-        <!-- EN-TÊTE -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-brand-border pb-8">
-            <div class="space-y-2">
-                <h1 class="text-3xl md:text-5xl font-extrabold uppercase tracking-tight text-white">Composez Votre Sélection</h1>
-                <p class="text-gray-400 text-xs md:text-sm font-light">Sélectionnez vos produits professionnels selon vos besoins.</p>
-            </div>
-        </div>
-
-        <!-- BANNIÈRE PROMO -->
-    <div class="bg-brand-red text-white py-2.5 px-4 text-center text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 shadow-md">
-        <i class="fa-solid fa-tag"></i>
-        <span>Jusqu'au 25 décembre, profitez de -25 % avec le code <span class="underline decoration-white underline-offset-4">NOEL25</span></span>
     </div>
-        
-    <!-- MAIN -->
-    <main class="flex-grow py-12 px-6 max-w-7xl mx-auto w-full space-y-10">
-        
-        <!-- EN-TÊTE -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-brand-border pb-8">
-            <div class="space-y-2">
-                <h1 class="text-3xl md:text-5xl font-extrabold uppercase tracking-tight text-white">Composez Votre Sélection</h1>
-                <p class="text-gray-400 text-xs md:text-sm font-light">Sélectionnez vos produits professionnels selon vos besoins.</p>
-            </div>
-        </div>
 
-       <!-- BANNIÈRES QUALITÉ PRO & ÉCO-RESPONSABLE -->
-        <div class="space-y-3">
-            <!-- Bannière Qualité Pro -->
-            <div class="bg-brand-card border border-brand-border px-6 py-4 flex items-center justify-between text-xs tracking-wider uppercase">
-                <div class="flex items-center gap-3 text-white font-semibold">
-                    <i class="fa-solid fa-shield-halved text-brand-red text-sm"></i>
-                    <span>Garantie Qualité Professionnelle</span>
-                </div>
-                <span class="text-gray-400 text-[11px] font-normal lowercase tracking-normal hidden sm:inline">produits certifiés issus de fournisseurs professionnels</span>
-            </div>
+    <div id="page-enter-wrap" class="page-enter-wrap flex flex-col min-h-screen">
 
-            <!-- Bannière Éco-responsable -->
-            <div class="bg-brand-card border border-brand-border px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs tracking-wider">
-                <div class="flex items-center gap-3 text-white font-semibold uppercase shrink-0">
-                    <i class="fa-solid fa-leaf text-green-500 text-sm"></i>
-                    <span>Éco-responsable</span>
-                </div>
-                <span class="text-gray-400 text-[11px] font-normal tracking-normal sm:text-right">
-                  Nos articles sont proposés sans emballage, conçus pour certains à partir de matériaux recyclés, et nos liquides sont conditionnés dans des contenants en verre réutilisables.
-                </span>
-            </div>
-        </div>
+        <!-- NAVIGATION (NOIR & ORANGE) -->
+        <header class="site-header shrink-0">
+            <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <img src="images/logo.png" alt="Logo CAZMAT" class="w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-300">
+                    <span class="font-bold tracking-wider text-white text-xl uppercase">CAZMAT</span>
+                </a>
 
-        <!-- SECTION PRINCIPALE : CATALOGUE + PANIER -->
-        <div class="grid lg:grid-cols-12 gap-12 items-start">
-            
-            <!-- CATALOGUE PRODUITS -->
-            <div class="lg:col-span-7 space-y-4">
-                <div class="flex items-center justify-between pb-2 border-b border-brand-border">
-                    <h2 class="text-xs font-bold uppercase tracking-widest text-gray-400">Catalogue des produits</h2>
-                    <span class="text-[10px] text-brand-red uppercase tracking-wider font-semibold">Min. 5.00 € d'articles</span>
-                </div>
-                <div id="products-catalog-container" class="grid sm:grid-cols-2 gap-6">
-                    <div class="text-gray-400 text-xs bg-brand-card border border-brand-border p-8 text-center uppercase tracking-wider sm:col-span-2">
-                        <i class="fa-solid fa-circle-notch fa-spin text-brand-red mr-2"></i> Chargement du catalogue...
-                    </div>
-                </div>
-            </div>
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="nav-link">Nos services</a>
+                    <a href="qui-sommes-nous.html" class="nav-link">Qui sommes nous</a>
+                    <a href="faq.html" class="nav-link">FAQ</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </nav>
 
-            <!-- PANIER SEUL -->
-            <div class="lg:col-span-5 bg-brand-card border border-brand-border p-8 sticky top-28 space-y-6">
-                <div class="flex items-center justify-between pb-4 border-b border-brand-border">
-                    <h3 class="font-bold text-xs uppercase tracking-widest text-white">Votre Panier</h3>
-                    <span id="items-count" class="text-[10px] font-bold uppercase tracking-wider text-brand-red bg-black/60 px-3 py-1 border border-brand-border">0 article</span>
-                </div>
-
-                <div id="cart-items" class="space-y-3 max-h-56 overflow-y-auto pr-1 text-xs text-gray-300">
-                    <p class="text-gray-500 italic text-center py-4">Votre panier est vide.</p>
-                </div>
-
-                <!-- CODE PROMO -->
-                <div class="bg-black/60 p-4 border border-brand-border space-y-2">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest text-gray-400">Code promotionnel :</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="promo-code-input" placeholder="entrez un code" class="w-full bg-brand-card border border-brand-border px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-brand-red transition placeholder-gray-600">
-                        <button type="button" onclick="applyPromoCode()" class="bg-brand-border hover:bg-brand-red text-white px-4 py-2 text-xs font-bold uppercase tracking-wider transition duration-300 shrink-0">Appliquer</button>
-                    </div>
-                    <div id="promo-feedback" class="text-[11px] hidden font-semibold"></div>
-                </div>
-
-                <!-- SOUS-TOTAL D'ARTICLES -->
-                <div class="flex justify-between items-center py-4 px-5 bg-black/60 border border-brand-border">
-                    <div>
-                        <span class="block text-[10px] font-bold uppercase tracking-widest text-gray-400">Sous-total Panier</span>
-                        <span class="text-[10px] text-gray-500 uppercase tracking-wider">Hors frais de livraison</span>
-                    </div>
-                    <span id="cart-total" class="font-extrabold text-2xl text-white">0.00 €</span>
-                </div>
-
-                <!-- ALERTE MINIMUM DE COMMANDE -->
-                <div id="min-order-alert" class="p-3 bg-brand-red/10 border border-brand-red/40 text-brand-red text-[11px] font-semibold flex items-center gap-2">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span id="min-alert-text">Composez votre panier (minimum 5.00 € d'articles, hors consigne).</span>
-                </div>
-
-                <!-- FRAIS DE LIVRAISON EXPLICATIFS -->
-                <div class="bg-black/60 p-3.5 border border-brand-border space-y-1.5 text-[11px] text-gray-300">
-                    <div class="font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
-                        <i class="fa-solid fa-truck text-brand-red"></i>
-                        <span>Frais de livraison (depuis Duppigheim) :</span>
-                    </div>
-                    <ul class="space-y-1 pl-4 list-disc text-gray-400">
-                        <li><strong>&lt; 1 km</strong> : 0.50 €</li>
-                        <li><strong>&lt; 10 km</strong> : 1.50 €</li>
-                        <li><strong>&lt; 20 km</strong> : 3.00 €</li>
-                    </ul>
-                </div>
-
-                <button type="button" id="proceed-to-checkout-btn" onclick="goToCheckout()" disabled class="w-full bg-brand-red/40 text-gray-500 cursor-not-allowed py-4 text-xs font-bold uppercase tracking-widest transition duration-300 flex items-center justify-center gap-2">
-                    <span>Passer la commande</span>
-                    <i class="fa-solid fa-arrow-right"></i>
+                <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="md:hidden text-white hover:text-[#F57927] text-2xl focus:outline-none p-2">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars"></i>
                 </button>
             </div>
-        </div>
-    </main>
 
-    <!-- MODAL DETAILS PRODUIT -->
-    <div id="product-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-brand-card border border-brand-border p-8 max-w-3xl w-full shadow-2xl space-y-6 relative">
-            <div class="flex justify-between items-center pb-4 border-b border-brand-border">
-                <h3 id="modal-prod-title" class="font-bold text-base uppercase tracking-wider text-white">Détails du produit</h3>
-                <button onclick="closeProductModal()" class="text-gray-400 hover:text-white text-base"><i class="fa-solid fa-xmark"></i></button>
+            <div id="mobile-menu" class="hidden md:hidden mobile-drawer px-6 py-5">
+                <nav class="flex flex-col space-y-3">
+                    <a href="index.html" class="nav-link">Nos services</a>
+                    <a href="qui-sommes-nous.html" class="nav-link">Qui sommes nous</a>
+                    <a href="faq.html" class="nav-link">FAQ</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </nav>
             </div>
-            <div class="grid md:grid-cols-2 gap-8 items-start">
-                <div id="modal-img-container" class="bg-black/60 p-6 border border-brand-border flex items-center justify-center h-72">
-                    <img id="modal-prod-img" src="" alt="" class="max-h-full max-w-full object-contain">
+        </header>
+
+        <!-- BANNIÈRE PROMO -->
+        <div class="bg-[#F57927] text-white py-2.5 px-4 text-center text-xs font-semibold flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-tag"></i>
+            <span>Jusqu'au 25 décembre, profitez de -25 % avec le code <span class="underline decoration-white underline-offset-4 font-bold">NOEL25</span></span>
+        </div>
+
+        <!-- MAIN -->
+        <main class="flex-grow py-12 px-6 max-w-7xl mx-auto w-full space-y-10">
+
+            <!-- EN-TÊTE -->
+            <div class="border-b border-slate-200 pb-6 space-y-2">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold badge-accent">
+                    <i class="fa-solid fa-basket-shopping"></i> Catalogue &amp; Livraison locale · Duppigheim
+                </span>
+                <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-slate-900">
+                    Composez Votre Sélection
+                </h1>
+                <p class="text-slate-600 text-sm md:text-base max-w-2xl">
+                    Sélectionnez vos produits professionnels et éco-responsables selon vos besoins.
+                </p>
+            </div>
+
+            <!-- BANNIÈRES QUALITÉ PRO & ÉCO-RESPONSABLE -->
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="surface-card p-5 flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-lg badge-accent flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-shield-halved text-sm"></i>
+                    </div>
+                    <div class="space-y-0.5">
+                        <h2 class="text-sm font-bold text-slate-900">Garantie Qualité Professionnelle</h2>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Produits certifiés issus de fournisseurs professionnels.
+                        </p>
+                    </div>
                 </div>
-                <div class="space-y-4 text-xs">
+
+                <div class="surface-card p-5 flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-leaf text-sm"></i>
+                    </div>
+                    <div class="space-y-0.5">
+                        <h2 class="text-sm font-bold text-slate-900">Éco-responsable</h2>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Articles proposés sans emballage, conçus pour certains à partir de matériaux recyclés, et liquides conditionnés dans des contenants en verre réutilisables.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION PRINCIPALE : CATALOGUE + PANIER -->
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+                <!-- CATALOGUE PRODUITS (GRANDE GRILLE) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                        <h2 class="text-xl font-bold text-slate-900">Catalogue des produits</h2>
+                        <span class="text-xs font-semibold text-[#F57927]">Min. 5,00 € d'articles</span>
+                    </div>
+                    <div id="products-catalog-container" class="grid sm:grid-cols-2 gap-8">
+                        <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
+                            <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement du catalogue...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANIER -->
+                <div class="lg:col-span-4 surface-card p-6 md:p-7 sticky top-24 space-y-5">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                        <h3 class="font-bold text-lg text-slate-900">Votre Panier</h3>
+                        <span id="items-count" class="text-xs font-semibold text-[#F57927] px-3 py-1 rounded-full badge-accent">0 article</span>
+                    </div>
+
+                    <div id="cart-items" class="space-y-2.5 max-h-56 overflow-y-auto pr-1 text-sm text-slate-700">
+                        <p class="text-slate-400 italic text-center py-4 text-xs">Votre panier est vide.</p>
+                    </div>
+
+                    <!-- CODE PROMO -->
+                    <div class="surface-muted p-4 space-y-2">
+                        <label for="promo-code-input" class="block text-xs font-semibold text-slate-700">Code promotionnel</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="promo-code-input" placeholder="Entrez un code (ex: NOEL25)" class="form-input uppercase">
+                            <button type="button" onclick="applyPromoCode()" class="btn-secondary px-4 py-2 shrink-0 cursor-pointer">Appliquer</button>
+                        </div>
+                        <div id="promo-feedback" class="text-xs hidden font-semibold"></div>
+                    </div>
+
+                    <!-- SOUS-TOTAL D'ARTICLES -->
+                    <div class="flex justify-between items-center py-4 px-5 surface-muted">
+                        <div>
+                            <span class="block text-xs font-semibold text-slate-500">Sous-total Panier</span>
+                            <span class="text-[11px] text-slate-400">Hors frais de livraison</span>
+                        </div>
+                        <span id="cart-total" class="font-bold text-2xl text-slate-900">0,00 €</span>
+                    </div>
+
+                    <!-- ALERTE MINIMUM DE COMMANDE -->
+                    <div id="min-order-alert" class="p-3 rounded-lg bg-orange-50 border border-orange-200 text-[#c2410c] text-xs font-medium flex items-center gap-2.5">
+                        <i class="fa-solid fa-triangle-exclamation text-[#F57927] shrink-0"></i>
+                        <span id="min-alert-text">Composez votre panier (minimum 5,00 € d'articles, hors consigne).</span>
+                    </div>
+
+                    <!-- FRAIS DE LIVRAISON EXPLICATIFS -->
+                    <div class="surface-muted p-4 space-y-1.5 text-xs text-slate-600">
+                        <div class="font-semibold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-truck text-[#F57927]"></i>
+                            <span>Frais de livraison (depuis Duppigheim)</span>
+                        </div>
+                        <ul class="space-y-1 pl-5 list-disc text-slate-600">
+                            <li><strong class="text-slate-800">&lt; 1 km</strong> : 0,50 €</li>
+                            <li><strong class="text-slate-800">&lt; 10 km</strong> : 1,50 €</li>
+                            <li><strong class="text-slate-800">&lt; 20 km</strong> : 3,00 €</li>
+                        </ul>
+                    </div>
+
+                    <button type="button" id="proceed-to-checkout-btn" onclick="goToCheckout()" disabled class="btn-primary w-full py-3.5 flex items-center justify-center gap-2">
+                        <span>Passer la commande</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- POP-UP EXPLICATIVE CONSIGNE -->
+        <div id="consigne-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden" onclick="closeConsigneModal()">
+            <div class="modal-panel p-6 md:p-8 max-w-md w-full space-y-5 relative text-center" onclick="event.stopPropagation()">
+                <div class="w-12 h-12 rounded-full badge-accent flex items-center justify-center mx-auto text-lg">
+                    <i class="fa-solid fa-recycle"></i>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900">Fonctionnement de la consigne</h3>
+                <div class="text-xs text-slate-600 space-y-3 text-left surface-muted p-4 leading-relaxed">
+                    <p>Ce produit inclut un contenant consigné (<span id="consigne-price-tag" class="font-bold text-[#F57927]">1,00 €</span>).</p>
+                    <p>• <strong class="text-slate-900">Payé une seule fois</strong> : lors de vos prochaines commandes, vous ne paierez plus la consigne.</p>
+                    <p>• <strong class="text-slate-900">Échange ou Remboursement</strong> : nous récupérons le contenant vide et vous en donnons un rempli, ou nous vous rendons son montant si vous ne souhaitez pas renouveler.</p>
+                    <p>• <strong class="text-slate-900">Conservation libre</strong> : vous pouvez aussi choisir de le garder définitivement et nous gardons son montant.</p>
+                </div>
+                <button type="button" onclick="closeConsigneModal()" class="btn-primary w-full py-3">J'ai compris</button>
+            </div>
+        </div>
+
+        <!-- MODAL GALERIE -->
+        <div id="gallery-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden" onclick="closeGalleryModal()">
+            <div class="modal-panel p-6 md:p-8 max-w-3xl w-full space-y-6 relative" onclick="event.stopPropagation()">
+                <div class="flex justify-between items-center pb-4 border-b border-slate-200">
+                    <h3 class="font-bold text-lg text-slate-900">Galerie Photos</h3>
+                    <button type="button" onclick="closeGalleryModal()" aria-label="Fermer la galerie" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-1">
+                    <div onclick="openLightbox('images/bannier.jpeg')" class="cursor-pointer surface-card hover:border-[#F57927] p-3 flex flex-col items-center transition">
+                        <img src="images/bannier.jpeg" alt="Aperçu 1" class="w-full h-28 object-contain">
+                        <span class="text-xs font-medium text-slate-700 mt-2 text-center">Aperçu 1</span>
+                    </div>
+                    <div onclick="openLightbox('images/atelier.jpeg')" class="cursor-pointer surface-card hover:border-[#F57927] p-3 flex flex-col items-center transition">
+                        <img src="images/atelier.jpeg" alt="Aperçu 2" class="w-full h-28 object-contain">
+                        <span class="text-xs font-medium text-slate-700 mt-2 text-center">Aperçu 2</span>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGalleryModal()" class="btn-primary w-full py-3">Fermer</button>
+            </div>
+        </div>
+
+        <div id="lightbox-modal" class="fixed inset-0 bg-slate-950/90 z-50 flex items-center justify-center p-4 hidden" onclick="closeLightboxModal()">
+            <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+                <button type="button" onclick="closeLightboxModal()" aria-label="Fermer l'aperçu" class="mb-3 self-end text-white hover:text-[#F57927] text-xl"><i class="fa-solid fa-xmark"></i></button>
+                <img id="lightbox-img" src="" alt="Agrandissement" class="max-h-[80vh] max-w-full object-contain rounded-lg border border-slate-700">
+            </div>
+        </div>
+
+        <!-- FOOTER (NOIR & ORANGE) -->
+        <footer class="site-footer py-8 text-center text-xs shrink-0">
+            <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p>&copy; 2026 CAZMAT (Duppigheim). Tous droits réservés.</p>
+                <div class="flex gap-6">
+                    <a href="mentions-legales.html">Mentions légales</a>
+                    <a href="cgv.html">CGV</a>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- FICHE PRODUIT CENTRÉE SUR L'ÉCRAN -->
+    <div id="product-pop-layer" class="hidden" onclick="closeProductModal()">
+        <div id="product-pop-card" class="p-6 md:p-8 space-y-6" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-start gap-4 pb-4 border-b border-slate-200">
+                <div>
+                    <h3 id="pop-prod-title" class="font-bold text-xl text-slate-900">Détails du produit</h3>
+                    <span id="pop-prod-price" class="text-lg font-bold text-[#F57927] block mt-0.5">0,00 €</span>
+                </div>
+                <button type="button" onclick="closeProductModal()" aria-label="Fermer la fiche produit" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-12 gap-6 items-start">
+                <div id="pop-img-container" class="md:col-span-8 flex items-center justify-center h-[28rem] sm:h-[36rem] bg-slate-50 rounded-xl p-4 overflow-hidden">
+                    <img id="pop-prod-img" src="" alt="" class="w-full h-full object-contain">
+                </div>
+                <div class="md:col-span-4 space-y-4 text-xs sm:text-sm">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-brand-red block mb-1">Description</span>
-                        <p id="modal-prod-desc" class="text-gray-300 bg-black/40 p-3 border border-brand-border leading-relaxed">-</p>
+                        <span class="font-semibold text-slate-900 block mb-1">Description</span>
+                        <p id="pop-prod-desc" class="text-slate-600 surface-muted p-3.5 leading-relaxed">-</p>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-brand-red block mb-1">Composants & Ingrédients</span>
-                        <p id="modal-prod-composants" class="text-gray-300 bg-black/40 p-3 border border-brand-border">-</p>
+                        <span class="font-semibold text-slate-900 block mb-1">Composants &amp; Ingrédients</span>
+                        <p id="pop-prod-composants" class="text-slate-600 surface-muted p-3.5">-</p>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-brand-red block mb-1">Sécurité & Danger</span>
-                        <p id="modal-prod-danger" class="text-gray-300 bg-brand-red/10 border border-brand-red/30 p-3 leading-relaxed">-</p>
+                        <span class="font-semibold text-slate-900 block mb-1">Sécurité &amp; Danger</span>
+                        <p id="pop-prod-danger" class="text-slate-700 bg-orange-50 border border-orange-200 rounded-lg p-3.5 leading-relaxed">-</p>
+                    </div>
+
+                    <!-- QUANTITÉ & AJOUTER AU PANIER SOUS "SÉCURITÉ & DANGER" -->
+                    <div class="pt-3 border-t border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-semibold text-slate-700">Quantité :</span>
+                            <div class="flex items-center gap-2.5 surface-muted p-1">
+                                <button type="button" onclick="changePopQty(-1)" aria-label="Diminuer la quantité" class="w-8 h-8 rounded-md bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:border-[#F57927] hover:text-[#F57927] transition cursor-pointer">-</button>
+                                <span id="pop-prod-qty" class="text-sm font-bold w-6 text-center text-slate-900">1</span>
+                                <button type="button" onclick="changePopQty(1)" aria-label="Augmenter la quantité" class="w-8 h-8 rounded-md bg-[#F57927] text-white text-sm font-bold hover:bg-[#ea580c] transition cursor-pointer">+</button>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="addPopProductToCart()" class="btn-primary w-full py-3 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-cart-plus"></i>
+                            <span>Ajouter au panier</span>
+                        </button>
                     </div>
                 </div>
             </div>
-            <button onclick="closeProductModal()" class="w-full bg-brand-red hover:bg-red-700 text-white py-3 text-xs font-bold uppercase tracking-widest transition duration-300">Fermer</button>
+
+            <div class="pt-4 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeProductModal()" class="btn-secondary px-5 py-2.5 text-xs cursor-pointer">Fermer</button>
+            </div>
         </div>
     </div>
-
-    <!-- POP-UP EXPLICATIVE CONSIGNE -->
-    <div id="consigne-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-brand-card border border-brand-border p-8 max-w-md w-full shadow-2xl space-y-6 relative text-center">
-            <div class="w-12 h-12 bg-brand-red/10 border border-brand-red text-brand-red flex items-center justify-center mx-auto text-xl">
-                <i class="fa-solid fa-recycle"></i>
-            </div>
-            <h3 class="font-bold text-sm uppercase tracking-wider text-white">Fonctionnement de la consigne</h3>
-            <div class="text-xs text-gray-300 space-y-3 text-left bg-black/40 p-4 border border-brand-border leading-relaxed">
-                <p>Ce produit inclut un contenant consigné (<span id="consigne-price-tag" class="font-bold text-brand-red">1.00 €</span>).</p>
-                <p>• <strong>Payé une seule fois</strong> : lors de vos prochaines commandes, vous ne paierez plus la consigne.</p>
-                <p>• <strong>Échange ou Remboursement</strong> : nous récupérons le contenant vide et vous en donnons un rempli, ou nous vous rendons son montant si vous ne souhaitez pas renouveller.</p>
-                <p>• <strong>Conservation libre</strong> : vous pouvez aussi choisir de le garder définitivement et nous gardons son montant.</p>
-            </div>
-            <button onclick="closeConsigneModal()" class="w-full bg-brand-red hover:bg-red-700 text-white py-3 text-xs font-bold uppercase tracking-widest transition duration-300">J'ai compris</button>
-        </div>
-    </div>
-
-    <!-- MODAL GALERIE -->
-    <div id="gallery-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-brand-card border border-brand-border p-8 max-w-3xl w-full shadow-2xl space-y-6 relative">
-            <div class="flex justify-between items-center pb-4 border-b border-brand-border">
-                <h3 class="font-bold text-xs uppercase tracking-widest text-white">Galerie Photos</h3>
-                <button onclick="closeGalleryModal()" class="text-gray-400 hover:text-white text-sm"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-1">
-                <div onclick="openLightbox('images/bannier.jpeg')" class="cursor-pointer bg-black/60 border border-brand-border hover:border-brand-red p-3 flex flex-col items-center transition duration-300">
-                    <img src="images/bannier.jpeg" alt="Aperçu 1" class="w-full h-28 object-contain">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-white mt-2 text-center">Aperçu 1</span>
-                </div>
-                <div onclick="openLightbox('images/atelier.jpeg')" class="cursor-pointer bg-black/60 border border-brand-border hover:border-brand-red p-3 flex flex-col items-center transition duration-300">
-                    <img src="images/atelier.jpeg" alt="Aperçu 2" class="w-full h-28 object-contain">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-white mt-2 text-center">Aperçu 2</span>
-                </div>
-            </div>
-            <button onclick="closeGalleryModal()" class="w-full bg-brand-red hover:bg-red-700 text-white py-3 text-xs font-bold uppercase tracking-widest transition duration-300">Fermer</button>
-        </div>
-    </div>
-
-    <div id="lightbox-modal" class="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4 hidden" onclick="closeLightboxModal()">
-        <div class="relative max-w-4xl w-full flex flex-col items-center">
-            <button onclick="closeLightboxModal()" class="absolute -top-10 right-0 text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
-            <img id="lightbox-img" src="" alt="Agrandissement" class="max-h-[80vh] max-w-full object-contain border border-brand-border">
-        </div>
-    </div>
-
-    <!-- FOOTER -->
-    <footer class="bg-black text-gray-500 py-10 text-center text-xs uppercase tracking-widest border-t border-brand-border mt-auto space-y-3">
-        <p>&copy; 2026 - CAZMAT (Duppigheim). Tous droits réservés.</p>
-        <div class="flex justify-center gap-6 text-[11px]">
-            <a href="mentions-legales.html" class="hover:text-brand-red transition-colors">Mentions Légales</a>
-            <a href="cgv.html" class="hover:text-brand-red transition-colors">CGV</a>
-        </div>
-    </footer>
 
     <!-- SCRIPTS -->
     <script>
+        // Transition d'entrée longue : le dégradé + texte restent affichés plus longtemps avant de s'effacer
+        (function () {
+            function playPageEnterTransition() {
+                const overlay = document.getElementById('combo-exit-overlay');
+                const wrap = document.getElementById('page-enter-wrap');
+                const label = document.getElementById('page-transition-title');
+
+                if (overlay) {
+                    overlay.classList.remove('is-hidden');
+                }
+                if (wrap) {
+                    wrap.classList.remove('is-ready');
+                }
+
+                try {
+                    const savedTitle = sessionStorage.getItem('cazmatTransitionTitle');
+                    if (savedTitle && label) {
+                        label.textContent = savedTitle;
+                        sessionStorage.removeItem('cazmatTransitionTitle');
+                    }
+                } catch (e) {}
+
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            if (wrap) wrap.classList.add('is-ready');
+                            if (overlay) overlay.classList.add('is-hidden');
+                        });
+                    });
+                }, 1150);
+            }
+
+            window.addEventListener('DOMContentLoaded', playPageEnterTransition);
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    playPageEnterTransition();
+                }
+            });
+        })();
 
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');
             const icon = document.getElementById('mobile-menu-icon');
-            
+
             menu.classList.toggle('hidden');
-            
+
             if (menu.classList.contains('hidden')) {
                 icon.classList.remove('fa-xmark');
                 icon.classList.add('fa-bars');
@@ -302,25 +464,31 @@
                 icon.classList.add('fa-xmark');
             }
         }
-        
+
+        function formatEur(val) {
+            return Number(val || 0).toFixed(2).replace('.', ',') + ' €';
+        }
+
         let catalogProducts = [];
         let selectedCart = {};
         let discountPercent = 0;
         let shownConsignePopups = {};
+        let activePopProdId = null;
+        let popSelectedQty = 1;
 
         document.addEventListener('DOMContentLoaded', async () => {
-            // Restaurer le panier s'il y a déjà quelque chose en mémoire
             const savedCart = localStorage.getItem('cazmat_cart');
             if (savedCart) {
-                try { selectedCart = JSON.parse(savedCart); } catch(e){}
+                try { selectedCart = JSON.parse(savedCart); } catch (e) {}
             }
             loadCatalogProducts();
             initImageZoom();
         });
 
         function initImageZoom() {
-            const container = document.getElementById('modal-img-container');
-            const img = document.getElementById('modal-prod-img');
+            const container = document.getElementById('pop-img-container');
+            const img = document.getElementById('pop-prod-img');
+            if (!container || !img) return;
             container.addEventListener('mousemove', (e) => {
                 const rect = container.getBoundingClientRect();
                 const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -338,55 +506,78 @@
             const container = document.getElementById('products-catalog-container');
             try {
                 const response = await fetch('products.json');
-                catalogProducts = await response.json();
+                const rawProducts = await response.json();
+                const priorityOrder = [4, 5, 6];
+
+                catalogProducts = rawProducts
+                    .map((prod, idx) => ({ prod, idx }))
+                    .sort((a, b) => {
+                        const posA = priorityOrder.indexOf(a.prod.id);
+                        const posB = priorityOrder.indexOf(b.prod.id);
+                        if (posA !== -1 && posB !== -1) return posA - posB;
+                        if (posA !== -1) return -1;
+                        if (posB !== -1) return 1;
+                        return a.idx - b.idx;
+                    })
+                    .map(item => item.prod);
+
                 container.innerHTML = '';
-                
+
                 catalogProducts.forEach(prod => {
-                    const cartKey = `prod_${prod.id}`;
-                    const currentQty = selectedCart[cartKey] ? selectedCart[cartKey].quantity : 0;
-
                     container.innerHTML += `
-                        <div class="bg-brand-card border border-brand-border p-6 flex flex-col items-center text-center justify-between hover:border-brand-red/50 transition duration-300 group">
-                            <div class="space-y-4 w-full cursor-pointer" onclick="openProductModal(${prod.id})">
-                                <div class="w-full h-36 bg-black/60 p-4 border border-brand-border flex items-center justify-center relative overflow-hidden">
-                                    <img src="${prod.image || 'images/logo.png'}" alt="${prod.name}" class="max-h-full max-w-full object-contain transform group-hover:scale-110 transition-transform duration-500">
-                                </div>
-                                <div class="space-y-1">
-                                    <h4 class="font-bold text-xs uppercase tracking-wider text-white line-clamp-2">${prod.name}</h4>
-                                    <span class="text-sm font-extrabold text-brand-red block">${Number(prod.price_week).toFixed(2)} €</span>
-                                    <span class="text-[10px] text-gray-400 underline uppercase tracking-wider inline-block">Voir la fiche</span>
-                                </div>
+                        <div class="catalog-tile group">
+                            <div class="catalog-header-white flex items-baseline justify-between gap-3">
+                                <h4 class="font-bold text-base text-slate-900 line-clamp-2 group-hover:text-[#F57927] transition">${prod.name}</h4>
+                                <span class="text-base font-bold text-[#F57927] shrink-0">${formatEur(prod.price_week)}</span>
                             </div>
-
-                            <div class="w-full pt-4 mt-4 border-t border-brand-border flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Quantité</span>
-                                <div class="flex items-center gap-3 bg-black/60 p-1.5 border border-brand-border">
-                                    <button type="button" onclick="updateCart(${prod.id}, -1)" class="w-7 h-7 bg-brand-card text-gray-300 text-xs font-bold hover:bg-brand-border hover:text-white transition">-</button>
-                                    <span id="qty-${prod.id}" class="text-xs font-bold w-5 text-center text-white">${currentQty}</span>
-                                    <button type="button" onclick="updateCart(${prod.id}, 1)" class="w-7 h-7 bg-brand-red text-white text-xs font-bold hover:bg-red-700 transition">+</button>
-                                </div>
+                            <div onclick="openProductModal(${prod.id})" class="catalog-photo-frameless relative">
+                                <img src="${prod.image || 'images/logo.png'}" alt="${prod.name}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300">
                             </div>
                         </div>
                     `;
                 });
                 updateCartDisplay();
             } catch (err) {
-                container.innerHTML = `<div class="text-brand-red text-xs bg-brand-card border border-brand-border p-6 uppercase tracking-wider sm:col-span-2">Erreur de chargement du catalogue (products.json).</div>`;
+                container.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">Erreur de chargement du catalogue (products.json).</div>`;
             }
         }
 
+        // --- OUVERTURE DE LA FICHE PRODUIT AU CENTRE DE L'ÉCRAN ---
         function openProductModal(prodId) {
             const prod = catalogProducts.find(p => p.id === prodId);
             if (!prod) return;
-            document.getElementById('modal-prod-title').textContent = prod.name;
-            document.getElementById('modal-prod-img').src = prod.image || 'images/logo.png';
-            document.getElementById('modal-prod-desc').textContent = prod.description || 'Courte description non renseignée.';
-            document.getElementById('modal-prod-composants').textContent = prod.composants || 'Non renseignés';
-            document.getElementById('modal-prod-danger').textContent = prod.danger || 'Aucun danger particulier signalé.';
-            document.getElementById('product-modal').classList.remove('hidden');
+
+            activePopProdId = prodId;
+            popSelectedQty = 1;
+
+            document.getElementById('pop-prod-title').textContent = prod.name;
+            document.getElementById('pop-prod-price').textContent = formatEur(prod.price_week);
+            document.getElementById('pop-prod-img').src = prod.image || 'images/logo.png';
+            document.getElementById('pop-prod-img').alt = prod.name;
+            document.getElementById('pop-prod-desc').textContent = prod.description || 'Courte description non renseignée.';
+            document.getElementById('pop-prod-composants').textContent = prod.composants || 'Non renseignés';
+            document.getElementById('pop-prod-danger').textContent = prod.danger || 'Aucun danger particulier signalé.';
+            document.getElementById('pop-prod-qty').textContent = String(popSelectedQty);
+
+            document.getElementById('product-pop-layer').classList.remove('hidden');
         }
 
-        function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+        function changePopQty(delta) {
+            popSelectedQty = Math.max(1, popSelectedQty + delta);
+            document.getElementById('pop-prod-qty').textContent = String(popSelectedQty);
+        }
+
+        function addPopProductToCart() {
+            if (activePopProdId == null) return;
+            updateCart(activePopProdId, popSelectedQty);
+            closeProductModal();
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-pop-layer').classList.add('hidden');
+            activePopProdId = null;
+        }
+
         function closeConsigneModal() { document.getElementById('consigne-modal').classList.add('hidden'); }
 
         function applyPromoCode() {
@@ -400,19 +591,19 @@
             if (currentDate > expiryDate) {
                 discountPercent = 0;
                 feedbackEl.textContent = "Ce code promo a expiré (valable jusqu'au 25 décembre).";
-                feedbackEl.className = "text-[11px] font-semibold text-brand-red";
+                feedbackEl.className = "text-xs font-semibold text-[#c2410c]";
                 updateCartDisplay();
                 return;
             }
 
             if (codeInput === 'noel25') {
                 discountPercent = 0.25;
-                feedbackEl.textContent = "Code promo appliqué : -25% sur le panier !";
-                feedbackEl.className = "text-[11px] font-semibold text-green-400";
+                feedbackEl.textContent = "Code promo appliqué : -25 % sur le panier !";
+                feedbackEl.className = "text-xs font-semibold text-emerald-700";
             } else {
                 discountPercent = 0;
                 feedbackEl.textContent = "Code promo invalide.";
-                feedbackEl.className = "text-[11px] font-semibold text-brand-red";
+                feedbackEl.className = "text-xs font-semibold text-[#c2410c]";
             }
             updateCartDisplay();
         }
@@ -427,35 +618,29 @@
             else if (productId === 5) consigneAmount = 2.50;
 
             if (!selectedCart[cartKey]) {
-                selectedCart[cartKey] = { 
-                    id: cartKey, 
-                    name: prod.name, 
-                    price_week: prod.price_week, 
+                selectedCart[cartKey] = {
+                    id: cartKey,
+                    name: prod.name,
+                    price_week: prod.price_week,
                     consigne: consigneAmount,
-                    quantity: 0 
+                    quantity: 0
                 };
             }
-            
+
             const prevQty = selectedCart[cartKey].quantity;
             selectedCart[cartKey].quantity += delta;
 
             if (delta > 0 && prevQty === 0 && consigneAmount > 0 && !shownConsignePopups[productId]) {
                 shownConsignePopups[productId] = true;
-                document.getElementById('consigne-price-tag').textContent = consigneAmount.toFixed(2) + ' €';
+                document.getElementById('consigne-price-tag').textContent = formatEur(consigneAmount);
                 document.getElementById('consigne-modal').classList.remove('hidden');
             }
 
             if (selectedCart[cartKey].quantity <= 0) {
                 delete selectedCart[cartKey];
                 shownConsignePopups[productId] = false;
-                const qtyEl = document.getElementById(`qty-${productId}`);
-                if (qtyEl) qtyEl.textContent = '0';
-            } else {
-                const qtyEl = document.getElementById(`qty-${productId}`);
-                if (qtyEl) qtyEl.textContent = selectedCart[cartKey].quantity;
             }
 
-            // Sauvegarder dans le localStorage
             localStorage.setItem('cazmat_cart', JSON.stringify(selectedCart));
             updateCartDisplay();
         }
@@ -465,20 +650,19 @@
             const proceedBtn = document.getElementById('proceed-to-checkout-btn');
             const minAlert = document.getElementById('min-order-alert');
             const minAlertText = document.getElementById('min-alert-text');
-            
+
             cartContainer.innerHTML = '';
             let itemsTotal = 0, totalItemsCount = 0;
             const minArticlesSubtotal = 5.00;
 
             const keys = Object.keys(selectedCart);
             if (keys.length === 0) {
-                cartContainer.innerHTML = '<p class="text-gray-500 italic text-center py-4">Votre panier est vide.</p>';
-                document.getElementById('cart-total').textContent = '0.00 €';
+                cartContainer.innerHTML = '<p class="text-slate-400 italic text-center py-4 text-xs">Votre panier est vide.</p>';
+                document.getElementById('cart-total').textContent = formatEur(0);
                 document.getElementById('items-count').textContent = '0 article';
                 proceedBtn.disabled = true;
-                proceedBtn.className = "w-full bg-brand-red/40 text-gray-500 cursor-not-allowed py-4 text-xs font-bold uppercase tracking-widest transition duration-300 flex items-center justify-center gap-2";
                 minAlert.classList.remove('hidden');
-                minAlertText.textContent = `Votre panier est vide (minimum : ${minArticlesSubtotal.toFixed(2)} € d'articles).`;
+                minAlertText.textContent = `Votre panier est vide (minimum : ${formatEur(minArticlesSubtotal)} d'articles).`;
                 return;
             }
 
@@ -487,17 +671,19 @@
                 const productPrice = item.price_week * item.quantity;
                 const consignePrice = (item.consigne || 0) * item.quantity;
                 const itemTotal = productPrice + consignePrice;
-                
+
                 itemsTotal += productPrice;
                 totalItemsCount += item.quantity;
 
-                let consigneHtml = consignePrice > 0 ? `<div class="text-[10px] text-brand-red">+ consigne unitaire (${item.consigne.toFixed(2)} €)</div>` : '';
+                let consigneHtml = consignePrice > 0
+                    ? `<div class="text-[11px] text-[#F57927] font-medium">+ consigne unitaire (${formatEur(item.consigne)})</div>`
+                    : '';
 
                 cartContainer.innerHTML += `
-                    <div class="py-1.5 border-b border-brand-border last:border-0 space-y-0.5">
+                    <div class="py-2 border-b border-slate-100 last:border-0 space-y-0.5">
                         <div class="flex justify-between items-center text-xs">
-                            <span class="text-gray-300">${item.quantity}x ${item.name}</span>
-                            <span class="font-bold text-white">${itemTotal.toFixed(2)} €</span>
+                            <span class="text-slate-700 font-medium">${item.quantity}x ${item.name}</span>
+                            <span class="font-bold text-slate-900">${formatEur(itemTotal)}</span>
                         </div>
                         ${consigneHtml}
                     </div>
@@ -515,30 +701,28 @@
             let discountedSubtotal = grandItemsTotal - discountAmount;
 
             if (discountPercent > 0) {
+                const promoLabelPercent = Math.round(discountPercent * 100);
                 cartContainer.innerHTML += `
-                    <div class="flex justify-between items-center text-xs py-1.5 border-t border-brand-border text-green-400 font-bold">
-                        <span>Réduction promo (-10%)</span>
-                        <span>- ${discountAmount.toFixed(2)} €</span>
+                    <div class="flex justify-between items-center text-xs py-2 border-t border-slate-200 text-emerald-700 font-bold">
+                        <span>Réduction promo (-${promoLabelPercent}%)</span>
+                        <span>- ${formatEur(discountAmount)}</span>
                     </div>
                 `;
             }
 
-            document.getElementById('cart-total').textContent = discountedSubtotal.toFixed(2) + ' €';
+            document.getElementById('cart-total').textContent = formatEur(discountedSubtotal);
 
             if (itemsTotal < minArticlesSubtotal) {
                 proceedBtn.disabled = true;
-                proceedBtn.className = "w-full bg-brand-red/40 text-gray-500 cursor-not-allowed py-4 text-xs font-bold uppercase tracking-widest transition duration-300 flex items-center justify-center gap-2";
                 minAlert.classList.remove('hidden');
-                minAlertText.textContent = `Minimum de ${minArticlesSubtotal.toFixed(2)} € d'articles requis (reste ${(minArticlesSubtotal - itemsTotal).toFixed(2)} €).`;
+                minAlertText.textContent = `Minimum de ${formatEur(minArticlesSubtotal)} d'articles requis (reste ${formatEur(minArticlesSubtotal - itemsTotal)}).`;
             } else {
                 proceedBtn.disabled = false;
-                proceedBtn.className = "w-full bg-brand-red hover:bg-red-700 text-white py-4 text-xs font-bold uppercase tracking-widest transition duration-300 shadow-lg shadow-brand-red/20 cursor-pointer flex items-center justify-center gap-2";
                 minAlert.classList.add('hidden');
             }
         }
 
         function goToCheckout() {
-            // Sauvegarder la réduction actuelle et rediriger
             localStorage.setItem('cazmat_discount', discountPercent);
             window.location.href = 'checkout.html';
         }
