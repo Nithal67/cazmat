@@ -183,9 +183,6 @@
 
             <!-- EN-TÊTE -->
             <div class="border-b border-slate-200 pb-6 space-y-2">
-                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold badge-accent">
-                    <i class="fa-solid fa-basket-shopping"></i> Catalogue &amp; Livraison locale · Duppigheim
-                </span>
                 <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-slate-900">
                     Composez Votre Sélection
                 </h1>
@@ -225,16 +222,40 @@
             <div class="grid lg:grid-cols-12 gap-8 items-start">
 
                 <!-- CATALOGUE PRODUITS (GRANDE GRILLE) -->
-                <div class="lg:col-span-8 space-y-5">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                        <h2 class="text-xl font-bold text-slate-900">Catalogue des produits</h2>
-                        <span class="text-xs font-semibold text-[#F57927]">Min. 5,00 € d'articles</span>
-                    </div>
-                    <div id="products-catalog-container" class="grid sm:grid-cols-2 gap-8">
-                        <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
-                            <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement du catalogue...
+                <div class="lg:col-span-8 space-y-10">
+
+                    <!-- TOUT EN HAUT : ARTICLES SAISONNIERS -->
+                    <section id="seasonal-section" class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                            <div class="flex items-center gap-2.5">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold badge-accent">
+                                    <i class="fa-solid fa-clock"></i> Édition limitée
+                                </span>
+                                <h2 class="text-xl font-bold text-slate-900">Articles saisonniers</h2>
+                            </div>
+                            <div id="seasonal-countdown" class="text-xs font-bold text-[#F57927] bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-lg">
+                                Fin dans : 20j 00h 00m 00s
+                            </div>
                         </div>
-                    </div>
+                        <div id="seasonal-products-container" class="grid sm:grid-cols-2 gap-8">
+                            <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des articles saisonniers...
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- CATALOGUE CLASSIQUE -->
+                    <section class="space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                            <h2 class="text-xl font-bold text-slate-900">Catalogue des produits</h2>
+                            <span class="text-xs font-semibold text-[#F57927]">Min. 5,00 € d'articles</span>
+                        </div>
+                        <div id="products-catalog-container" class="grid sm:grid-cols-2 gap-8">
+                            <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement du catalogue...
+                            </div>
+                        </div>
+                    </section>
                 </div>
 
                 <!-- PANIER -->
@@ -366,8 +387,11 @@
             </div>
 
             <div class="grid md:grid-cols-12 gap-6 items-start">
-                <div id="pop-img-container" class="md:col-span-8 flex items-center justify-center h-[28rem] sm:h-[36rem] bg-slate-50 rounded-xl p-4 overflow-hidden">
-                    <img id="pop-prod-img" src="" alt="" class="w-full h-full object-contain">
+                <div class="md:col-span-8 space-y-3">
+                    <div id="pop-img-container" class="flex items-center justify-center h-[26rem] sm:h-[32rem] bg-slate-50 rounded-xl p-4 overflow-hidden">
+                        <img id="pop-prod-img" src="" alt="" class="w-full h-full object-contain">
+                    </div>
+                    <div id="pop-thumbnails" class="flex items-center gap-2.5 overflow-x-auto pb-1"></div>
                 </div>
                 <div class="md:col-span-4 space-y-4 text-xs sm:text-sm">
                     <div>
@@ -383,6 +407,19 @@
                         <p id="pop-prod-danger" class="text-slate-700 bg-orange-50 border border-orange-200 rounded-lg p-3.5 leading-relaxed">-</p>
                     </div>
 
+                    <!-- DÉCLINAISONS (UNIQUEMENT ARTICLES SAISONNIERS AVEC VARIANTES) -->
+                    <div id="pop-variants-box" class="hidden space-y-2 pt-2 border-t border-slate-200">
+                        <label for="pop-variant-select" class="block text-xs font-semibold text-slate-900">
+                            Choisir une variante <span class="text-[#F57927]">*</span>
+                        </label>
+                        <select id="pop-variant-select" onchange="onVariantChange()" class="form-input w-full text-xs">
+                            <option value="">-- Sélectionnez une variante --</option>
+                        </select>
+                        <p id="pop-variant-error" class="hidden text-[11px] font-semibold text-[#c2410c]">
+                            Veuillez sélectionner une variante avant d'ajouter au panier.
+                        </p>
+                    </div>
+
                     <!-- QUANTITÉ & AJOUTER AU PANIER SOUS "SÉCURITÉ & DANGER" -->
                     <div class="pt-3 border-t border-slate-200 space-y-3">
                         <div class="flex items-center justify-between gap-3">
@@ -394,7 +431,7 @@
                             </div>
                         </div>
 
-                        <button type="button" onclick="addPopProductToCart()" class="btn-primary w-full py-3 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
+                        <button type="button" id="pop-add-btn" onclick="addPopProductToCart()" class="btn-primary w-full py-3 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-cart-plus"></i>
                             <span>Ajouter au panier</span>
                         </button>
@@ -410,6 +447,11 @@
 
     <!-- SCRIPTS -->
     <script>
+        // --- DURÉE RÉGLABLE DES ARTICLES SAISONNIERS (EN JOURS EXACTS) ---
+        const SEASONAL_COUNTDOWN_DAYS = 20;
+        const SEASONAL_JSON_URL = 'seasonal-products.json';
+        const CATALOG_JSON_URL = 'products.json';
+
         // Transition d'entrée longue : le dégradé + texte restent affichés plus longtemps avant de s'effacer
         (function () {
             function playPageEnterTransition() {
@@ -470,20 +512,62 @@
         }
 
         let catalogProducts = [];
+        let seasonalProducts = [];
+        let allProducts = [];
         let selectedCart = {};
         let discountPercent = 0;
         let shownConsignePopups = {};
-        let activePopProdId = null;
+        let activePopKey = null;
+        let activeVariantId = null;
         let popSelectedQty = 1;
+        let seasonalTimerInterval = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
             const savedCart = localStorage.getItem('cazmat_cart');
             if (savedCart) {
                 try { selectedCart = JSON.parse(savedCart); } catch (e) {}
             }
-            loadCatalogProducts();
+            startSeasonalCountdown();
+            await loadAllProducts();
             initImageZoom();
         });
+
+//gestion temps articles de saisons//
+
+        function getSeasonalEndTimestamp() {
+            const storageKey = `cazmat_seasonal_end_v1_${SEASONAL_COUNTDOWN_DAYS}d`;
+            const durationMs = SEASONAL_COUNTDOWN_DAYS * 24 * 60 * 60 * 1000;
+            let endTs = Number(localStorage.getItem(storageKey));
+
+            if (!endTs || Number.isNaN(endTs) || endTs <= Date.now()) {
+                endTs = Date.now() + durationMs;
+                localStorage.setItem(storageKey, String(endTs));
+            }
+            return endTs;
+        }
+
+        function startSeasonalCountdown() {
+            const el = document.getElementById('seasonal-countdown');
+            if (!el) return;
+
+            const endTs = getSeasonalEndTimestamp();
+
+            function renderCountdown() {
+                const diff = Math.max(0, endTs - Date.now());
+                const totalSeconds = Math.floor(diff / 1000);
+                const days = Math.floor(totalSeconds / 86400);
+                const hours = Math.floor((totalSeconds % 86400) / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+
+                const pad = (n) => String(n).padStart(2, '0');
+                el.textContent = `Fin dans : ${days}j ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+            }
+
+            renderCountdown();
+            if (seasonalTimerInterval) clearInterval(seasonalTimerInterval);
+            seasonalTimerInterval = setInterval(renderCountdown, 1000);
+        }
 
         function initImageZoom() {
             const container = document.getElementById('pop-img-container');
@@ -502,10 +586,93 @@
             });
         }
 
-        async function loadCatalogProducts() {
-            const container = document.getElementById('products-catalog-container');
+        function getProductImages(prod) {
+            if (Array.isArray(prod.images) && prod.images.length > 0) {
+                return prod.images;
+            }
+            return [prod.image || 'images/logo.png'];
+        }
+
+        function setPopImage(src, altText) {
+            const img = document.getElementById('pop-prod-img');
+            if (!img) return;
+            img.src = src;
+            img.alt = altText || '';
+            img.style.transformOrigin = "center center";
+            img.style.transform = "scale(1)";
+        }
+
+        function renderThumbnails(prod, activeSrc) {
+            const thumbsEl = document.getElementById('pop-thumbnails');
+            if (!thumbsEl) return;
+            const images = getProductImages(prod);
+
+            if (images.length <= 1) {
+                thumbsEl.innerHTML = '';
+                return;
+            }
+
+            thumbsEl.innerHTML = images.map((src, idx) => {
+                const isActive = src === activeSrc;
+                const safeSrc = String(src).replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="selectThumbnail('${safeSrc}')" aria-label="Photo ${idx + 1}"
+                        class="w-16 h-16 rounded-lg border-2 overflow-hidden shrink-0 bg-white p-1 transition cursor-pointer ${
+                            isActive ? 'border-[#F57927]' : 'border-slate-200 hover:border-slate-400'
+                        }">
+                        <img src="${src}" alt="${prod.name} - photo ${idx + 1}" class="w-full h-full object-contain">
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectThumbnail(src) {
+            const prod = allProducts.find(p => p._uid === activePopKey);
+            if (!prod) return;
+            setPopImage(src, prod.name);
+            renderThumbnails(prod, src);
+        }
+
+        function renderProductTile(prod) {
+            const coverImg = getProductImages(prod)[0] || 'images/logo.png';
+            return `
+                <div class="catalog-tile group">
+                    <div class="catalog-header-white flex items-baseline justify-between gap-3">
+                        <h4 class="font-bold text-base text-slate-900 line-clamp-2 group-hover:text-[#F57927] transition">${prod.name}</h4>
+                        <span class="text-base font-bold text-[#F57927] shrink-0">${formatEur(prod.price_week)}</span>
+                    </div>
+                    <div onclick="openProductModal('${prod._uid}')" class="catalog-photo-frameless relative">
+                        <img src="${coverImg}" alt="${prod.name}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadAllProducts() {
+            const seasonalContainer = document.getElementById('seasonal-products-container');
+            const catalogContainer = document.getElementById('products-catalog-container');
+
             try {
-                const response = await fetch('products.json');
+                const seasonalRes = await fetch(SEASONAL_JSON_URL);
+                const rawSeasonal = seasonalRes.ok ? await seasonalRes.json() : [];
+                seasonalProducts = (Array.isArray(rawSeasonal) ? rawSeasonal : []).map(prod => ({
+                    ...prod,
+                    _source: 'seasonal',
+                    _uid: `seasonal_${prod.id}`
+                }));
+
+                if (seasonalProducts.length === 0) {
+                    seasonalContainer.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">Aucun article saisonnier disponible pour le moment.</div>`;
+                } else {
+                    seasonalContainer.innerHTML = seasonalProducts.map(renderProductTile).join('');
+                }
+            } catch (err) {
+                seasonalProducts = [];
+                seasonalContainer.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">Erreur de chargement des articles saisonniers (${SEASONAL_JSON_URL}).</div>`;
+            }
+
+            try {
+                const response = await fetch(CATALOG_JSON_URL);
                 const rawProducts = await response.json();
                 const priorityOrder = [4, 5, 6];
 
@@ -519,47 +686,98 @@
                         if (posB !== -1) return 1;
                         return a.idx - b.idx;
                     })
-                    .map(item => item.prod);
+                    .map(item => ({
+                        ...item.prod,
+                        _source: 'catalog',
+                        _uid: `catalog_${item.prod.id}`
+                    }));
 
-                container.innerHTML = '';
-
-                catalogProducts.forEach(prod => {
-                    container.innerHTML += `
-                        <div class="catalog-tile group">
-                            <div class="catalog-header-white flex items-baseline justify-between gap-3">
-                                <h4 class="font-bold text-base text-slate-900 line-clamp-2 group-hover:text-[#F57927] transition">${prod.name}</h4>
-                                <span class="text-base font-bold text-[#F57927] shrink-0">${formatEur(prod.price_week)}</span>
-                            </div>
-                            <div onclick="openProductModal(${prod.id})" class="catalog-photo-frameless relative">
-                                <img src="${prod.image || 'images/logo.png'}" alt="${prod.name}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300">
-                            </div>
-                        </div>
-                    `;
-                });
-                updateCartDisplay();
+                catalogContainer.innerHTML = catalogProducts.map(renderProductTile).join('');
             } catch (err) {
-                container.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">Erreur de chargement du catalogue (products.json).</div>`;
+                catalogProducts = [];
+                catalogContainer.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">Erreur de chargement du catalogue (${CATALOG_JSON_URL}).</div>`;
             }
+
+            allProducts = [...seasonalProducts, ...catalogProducts];
+            updateCartDisplay();
         }
 
         // --- OUVERTURE DE LA FICHE PRODUIT AU CENTRE DE L'ÉCRAN ---
-        function openProductModal(prodId) {
-            const prod = catalogProducts.find(p => p.id === prodId);
+        function openProductModal(uid) {
+            const prod = allProducts.find(p => p._uid === uid);
             if (!prod) return;
 
-            activePopProdId = prodId;
+            activePopKey = uid;
+            activeVariantId = null;
             popSelectedQty = 1;
+
+            const images = getProductImages(prod);
+            const firstImg = images[0];
 
             document.getElementById('pop-prod-title').textContent = prod.name;
             document.getElementById('pop-prod-price').textContent = formatEur(prod.price_week);
-            document.getElementById('pop-prod-img').src = prod.image || 'images/logo.png';
-            document.getElementById('pop-prod-img').alt = prod.name;
+            setPopImage(firstImg, prod.name);
+            renderThumbnails(prod, firstImg);
+
             document.getElementById('pop-prod-desc').textContent = prod.description || 'Courte description non renseignée.';
             document.getElementById('pop-prod-composants').textContent = prod.composants || 'Non renseignés';
             document.getElementById('pop-prod-danger').textContent = prod.danger || 'Aucun danger particulier signalé.';
             document.getElementById('pop-prod-qty').textContent = String(popSelectedQty);
 
+            const variantsBox = document.getElementById('pop-variants-box');
+            const variantSelect = document.getElementById('pop-variant-select');
+            const variantError = document.getElementById('pop-variant-error');
+            const addBtn = document.getElementById('pop-add-btn');
+
+            variantError.classList.add('hidden');
+
+            const isSeasonalWithVariants = prod._source === 'seasonal' && Array.isArray(prod.variants) && prod.variants.length > 0;
+
+            if (isSeasonalWithVariants) {
+                variantsBox.classList.remove('hidden');
+                variantSelect.innerHTML = `<option value="">-- Sélectionnez une variante --</option>` +
+                    prod.variants.map(v => {
+                        const vPrice = v.price_week != null ? v.price_week : prod.price_week;
+                        return `<option value="${v.id}">${v.label} (${formatEur(vPrice)})</option>`;
+                    }).join('');
+                variantSelect.value = '';
+                addBtn.disabled = true;
+            } else {
+                variantsBox.classList.add('hidden');
+                variantSelect.innerHTML = '';
+                addBtn.disabled = false;
+            }
+
             document.getElementById('product-pop-layer').classList.remove('hidden');
+        }
+
+        function onVariantChange() {
+            const prod = allProducts.find(p => p._uid === activePopKey);
+            if (!prod) return;
+
+            const variantSelect = document.getElementById('pop-variant-select');
+            const variantError = document.getElementById('pop-variant-error');
+            const addBtn = document.getElementById('pop-add-btn');
+
+            activeVariantId = variantSelect.value || null;
+            const variant = (prod.variants || []).find(v => String(v.id) === String(activeVariantId));
+
+            if (!variant) {
+                addBtn.disabled = true;
+                document.getElementById('pop-prod-price').textContent = formatEur(prod.price_week);
+                return;
+            }
+
+            variantError.classList.add('hidden');
+            addBtn.disabled = false;
+
+            const effectivePrice = variant.price_week != null ? variant.price_week : prod.price_week;
+            document.getElementById('pop-prod-price').textContent = formatEur(effectivePrice);
+
+            if (variant.image) {
+                setPopImage(variant.image, `${prod.name} - ${variant.label}`);
+                renderThumbnails(prod, variant.image);
+            }
         }
 
         function changePopQty(delta) {
@@ -568,14 +786,28 @@
         }
 
         function addPopProductToCart() {
-            if (activePopProdId == null) return;
-            updateCart(activePopProdId, popSelectedQty);
+            if (!activePopKey) return;
+            const prod = allProducts.find(p => p._uid === activePopKey);
+            if (!prod) return;
+
+            const hasVariants = prod._source === 'seasonal' && Array.isArray(prod.variants) && prod.variants.length > 0;
+            const variant = hasVariants
+                ? prod.variants.find(v => String(v.id) === String(activeVariantId))
+                : null;
+
+            if (hasVariants && !variant) {
+                document.getElementById('pop-variant-error').classList.remove('hidden');
+                return;
+            }
+
+            updateCart(prod, popSelectedQty, variant || null);
             closeProductModal();
         }
 
         function closeProductModal() {
             document.getElementById('product-pop-layer').classList.add('hidden');
-            activePopProdId = null;
+            activePopKey = null;
+            activeVariantId = null;
         }
 
         function closeConsigneModal() { document.getElementById('consigne-modal').classList.add('hidden'); }
@@ -608,20 +840,33 @@
             updateCartDisplay();
         }
 
-        function updateCart(productId, delta) {
-            const prod = catalogProducts.find(p => p.id === productId);
+        function updateCart(prodOrId, delta, variant = null) {
+            const prod = typeof prodOrId === 'object'
+                ? prodOrId
+                : allProducts.find(p => p.id === prodOrId);
             if (!prod) return;
-            const cartKey = `prod_${productId}`;
+
+            const basePrefix = prod._source === 'seasonal' ? `seasonal_${prod.id}` : `prod_${prod.id}`;
+            const cartKey = variant ? `${basePrefix}__${variant.id}` : basePrefix;
+            const unitPrice = variant && variant.price_week != null ? variant.price_week : prod.price_week;
+            const displayName = variant ? `${prod.name} (${variant.label})` : prod.name;
 
             let consigneAmount = 0;
-            if (productId === 4 || productId === 6) consigneAmount = 1.00;
-            else if (productId === 5) consigneAmount = 2.50;
+            if (variant && variant.consigne != null) {
+                consigneAmount = variant.consigne;
+            } else if (prod._source === 'catalog' && (prod.id === 4 || prod.id === 6)) {
+                consigneAmount = 1.00;
+            } else if (prod._source === 'catalog' && prod.id === 5) {
+                consigneAmount = 2.50;
+            }
 
             if (!selectedCart[cartKey]) {
                 selectedCart[cartKey] = {
                     id: cartKey,
-                    name: prod.name,
-                    price_week: prod.price_week,
+                    productId: prod.id,
+                    variantId: variant ? variant.id : null,
+                    name: displayName,
+                    price_week: unitPrice,
                     consigne: consigneAmount,
                     quantity: 0
                 };
@@ -630,17 +875,25 @@
             const prevQty = selectedCart[cartKey].quantity;
             selectedCart[cartKey].quantity += delta;
 
-            if (delta > 0 && prevQty === 0 && consigneAmount > 0 && !shownConsignePopups[productId]) {
-                shownConsignePopups[productId] = true;
+            if (delta > 0 && prevQty === 0 && consigneAmount > 0 && !shownConsignePopups[cartKey]) {
+                shownConsignePopups[cartKey] = true;
                 document.getElementById('consigne-price-tag').textContent = formatEur(consigneAmount);
                 document.getElementById('consigne-modal').classList.remove('hidden');
             }
 
             if (selectedCart[cartKey].quantity <= 0) {
                 delete selectedCart[cartKey];
-                shownConsignePopups[productId] = false;
+                shownConsignePopups[cartKey] = false;
             }
 
+            localStorage.setItem('cazmat_cart', JSON.stringify(selectedCart));
+            updateCartDisplay();
+        }
+
+        function removeCartItem(cartKey) {
+            if (!selectedCart[cartKey]) return;
+            delete selectedCart[cartKey];
+            shownConsignePopups[cartKey] = false;
             localStorage.setItem('cazmat_cart', JSON.stringify(selectedCart));
             updateCartDisplay();
         }
@@ -679,11 +932,18 @@
                     ? `<div class="text-[11px] text-[#F57927] font-medium">+ consigne unitaire (${formatEur(item.consigne)})</div>`
                     : '';
 
+                const safeKey = String(key).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
                 cartContainer.innerHTML += `
                     <div class="py-2 border-b border-slate-100 last:border-0 space-y-0.5">
-                        <div class="flex justify-between items-center text-xs">
+                        <div class="flex justify-between items-center gap-2 text-xs">
                             <span class="text-slate-700 font-medium">${item.quantity}x ${item.name}</span>
-                            <span class="font-bold text-slate-900">${formatEur(itemTotal)}</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-bold text-slate-900">${formatEur(itemTotal)}</span>
+                                <button type="button" onclick="removeCartItem('${safeKey}')" aria-label="Supprimer ${item.name}" class="text-slate-400 hover:text-[#c2410c] transition cursor-pointer">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
                         </div>
                         ${consigneHtml}
                     </div>
