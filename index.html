@@ -115,7 +115,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center;
+            object-position: center 70%;
             display: block;
             image-rendering: high-quality;
             backface-visibility: hidden;
@@ -536,11 +536,58 @@
             icon.classList.toggle('fa-xmark');
         }
 
+        // Sélectionne l'image et le cadrage vertical d'un service selon le jour et le mois de l'année
+        function getServiceImage(service, refDate = new Date()) {
+            const fallbackPosition = service.position || "center 70%";
+            const fallbackSrc = service.image;
+
+            if (!Array.isArray(service.images) || service.images.length === 0) {
+                return { src: fallbackSrc, position: fallbackPosition };
+            }
+
+            const month = refDate.getMonth() + 1;
+            const day = refDate.getDate();
+
+            const matchedRule = service.images.find((entry) => {
+                if (typeof entry === "string" || !entry || !entry.src) return false;
+
+                if (Array.isArray(entry.months) && !entry.months.includes(month)) {
+                    return false;
+                }
+                if (typeof entry.startMonth === "number" && typeof entry.endMonth === "number") {
+                    const inMonthRange = entry.startMonth <= entry.endMonth
+                        ? (month >= entry.startMonth && month <= entry.endMonth)
+                        : (month >= entry.startMonth || month <= entry.endMonth);
+                    if (!inMonthRange) return false;
+                }
+                if (typeof entry.minDay === "number" && day < entry.minDay) {
+                    return false;
+                }
+                if (typeof entry.maxDay === "number" && day > entry.maxDay) {
+                    return false;
+                }
+                return true;
+            });
+
+            if (matchedRule) {
+                return {
+                    src: matchedRule.src,
+                    position: matchedRule.position || fallbackPosition
+                };
+            }
+
+            return { src: fallbackSrc, position: fallbackPosition };
+        }
+
         const servicesList = [
             {
                 title: "Catalogue",
                 desc: "Produits sélectionnés, contenants consignés et livraison locale.",
                 image: "images/pack.jpeg",
+                position: "center 75%",
+                images: [
+                    { src: "images/noel/fondnoel.jpeg", months: [12], minDay: 1, maxDay: 31, position: "center 100%" }
+                ],
                 url: "packs.html",
                 cta: "Voir Catalogue"
             },
@@ -548,6 +595,7 @@
                 title: "Maintenance",
                 desc: "Diagnostic, entretien et réparation de vos équipements à l'atelier.",
                 image: "images/maintenance.jpeg",
+                position: "center 50%",
                 url: "maintenance.html",
                 cta: "Voir Maintenance"
             },
@@ -555,18 +603,40 @@
                 title: "Applications",
                 desc: "Outils et logiciels conçus pour faciliter le suivi et l'organisation.",
                 image: "images/application.jpeg",
+                position: "center 50%",
                 url: "applications.html",
                 cta: "Voir Applications"
             }
         ];
 
         servicesList.forEach((s) => {
-            const preload = new Image();
-            preload.src = s.image;
+            const urls = new Set();
+            if (s.image) urls.add(s.image);
+            if (Array.isArray(s.images)) {
+                s.images.forEach((item) => {
+                    const src = typeof item === "string" ? item : item && item.src;
+                    if (src) urls.add(src);
+                });
+            }
+            urls.forEach((src) => {
+                const preload = new Image();
+                preload.src = src;
+            });
         });
 
         let currentServiceIndex = 0;
         let isTransitioning = false;
+
+        (function initInitialServiceImage() {
+            const baseImg = document.getElementById("img-base");
+            const initialSrv = servicesList[0];
+            if (baseImg && initialSrv) {
+                const activeMedia = getServiceImage(initialSrv);
+                baseImg.src = activeMedia.src;
+                baseImg.alt = initialSrv.title;
+                baseImg.style.objectPosition = activeMedia.position;
+            }
+        })();
 
         function updateStepPills(activeIdx) {
             const pills = document.querySelectorAll('.step-pill');
@@ -580,6 +650,7 @@
             isTransitioning = true;
 
             const nextSrv = servicesList[targetIdx];
+            const nextMedia = getServiceImage(nextSrv);
             const baseImg = document.getElementById('img-base');
             const overlayImg = document.getElementById('img-overlay');
             const captionEl = document.getElementById('service-caption');
@@ -591,8 +662,9 @@
 
             overlayImg.style.transition = 'none';
             overlayImg.classList.remove('is-visible');
-            overlayImg.src = nextSrv.image;
+            overlayImg.src = nextMedia.src;
             overlayImg.alt = nextSrv.title;
+            overlayImg.style.objectPosition = nextMedia.position;
 
             captionEl.classList.add('is-switching');
 
@@ -615,8 +687,9 @@
             }, 240);
 
             setTimeout(() => {
-                baseImg.src = nextSrv.image;
+                baseImg.src = nextMedia.src;
                 baseImg.alt = nextSrv.title;
+                baseImg.style.objectPosition = nextMedia.position;
 
                 requestAnimationFrame(() => {
                     overlayImg.style.transition = 'none';
@@ -669,4 +742,4 @@
     </script>
 </body>
 </html>
-```[cite: 5]
+```[cite: 5, 6]
