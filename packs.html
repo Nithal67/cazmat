@@ -389,7 +389,7 @@
                 </div>
 
                 <!-- PANIER -->
-                <div class="lg:col-span-4 surface-card p-6 md:p-7 sticky top-24 space-y-5">
+                <div id="cart-panel" class="scroll-mt-20 lg:col-span-4 surface-card p-6 md:p-7 sticky top-24 space-y-5">
                     <div class="flex items-center justify-between pb-4 border-b border-slate-200">
                         <h3 class="font-bold text-lg text-slate-900">Votre Panier</h3>
                         <span id="items-count" class="text-xs font-semibold text-[#F57927] px-3 py-1 rounded-full badge-accent">0 article</span>
@@ -444,6 +444,15 @@
                 </div>
             </div>
         </main>
+
+        <!-- BOUTON PANIER FLOTTANT EN BAS À DROITE SUR TÉLÉPHONE -->
+        <button type="button" onclick="scrollToCartPanel()" aria-label="Accéder au panier"
+            class="sm:hidden fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#F57927] hover:bg-[#ea580c] text-white shadow-xl flex items-center justify-center transition cursor-pointer">
+            <i class="fa-solid fa-cart-shopping text-lg"></i>
+            <span id="floating-cart-badge" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-slate-950 text-white text-[11px] font-bold flex items-center justify-center border border-white">
+                0
+            </span>
+        </button>
 
         <!-- POP-UP EXPLICATIVE CONSIGNE -->
         <div id="consigne-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden" onclick="closeConsigneModal()">
@@ -518,7 +527,7 @@
 
             <div class="grid md:grid-cols-12 gap-2.5 sm:gap-6 items-start flex-1 sm:flex-initial min-h-0">
                 <div class="md:col-span-8 space-y-1.5 sm:space-y-3">
-                    <div id="pop-img-container" class="flex items-center justify-center h-28 sm:h-[26rem] md:h-[32rem] bg-slate-50 rounded-lg sm:rounded-xl p-1.5 sm:p-4 overflow-hidden">
+                    <div id="pop-img-container" onclick="openMobilePopImageLightbox()" class="flex items-center justify-center h-28 sm:h-[26rem] md:h-[32rem] bg-slate-50 rounded-lg sm:rounded-xl p-1.5 sm:p-4 overflow-hidden cursor-pointer sm:cursor-default">
                         <img id="pop-prod-img" src="" alt="" class="w-full h-full object-contain">
                     </div>
                     <div id="pop-thumbnails" class="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto pb-0.5 sm:pb-1"></div>
@@ -760,6 +769,21 @@
                 img.style.transformOrigin = "center center";
                 img.style.transform = "scale(1)";
             });
+        }
+
+        function openMobilePopImageLightbox() {
+            if (window.innerWidth >= 640) return;
+            const img = document.getElementById('pop-prod-img');
+            if (img && img.src) {
+                openLightbox(img.src);
+            }
+        }
+
+        function scrollToCartPanel() {
+            const panel = document.getElementById('cart-panel');
+            if (panel) {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         function getProductImages(prod) {
@@ -1083,6 +1107,7 @@
             const proceedBtn = document.getElementById('proceed-to-checkout-btn');
             const minAlert = document.getElementById('min-order-alert');
             const minAlertText = document.getElementById('min-alert-text');
+            const floatingBadge = document.getElementById('floating-cart-badge');
 
             cartContainer.innerHTML = '';
             let itemsTotal = 0, totalItemsCount = 0;
@@ -1093,6 +1118,7 @@
                 cartContainer.innerHTML = '<p class="text-slate-400 italic text-center py-4 text-xs">Votre panier est vide.</p>';
                 document.getElementById('cart-total').textContent = formatEur(0);
                 document.getElementById('items-count').textContent = '0 article';
+                if (floatingBadge) floatingBadge.textContent = '0';
                 proceedBtn.disabled = true;
                 minAlert.classList.remove('hidden');
                 minAlertText.textContent = `Votre panier est vide (minimum : ${formatEur(minArticlesSubtotal)} d'articles).`;
@@ -1131,6 +1157,7 @@
             });
 
             document.getElementById('items-count').textContent = `${totalItemsCount} article${totalItemsCount > 1 ? 's' : ''}`;
+            if (floatingBadge) floatingBadge.textContent = String(totalItemsCount);
 
             let grandItemsTotal = 0;
             keys.forEach(k => {
