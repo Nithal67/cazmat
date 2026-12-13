@@ -81,12 +81,12 @@
             "images/noel/SacCad6.jpeg"
         ],
         "variants": [
-            { "id": "Noeud", "label": "Sac cadeau avec dessin de noeuds", "price_week": 1.50, "image": "images/noel/PapCad1.jpeg" },
-            { "id": "Lutin", "label": "Sac cadeau avec dessin de lutin", "price_week": 1.50, "image": "images/noel/PapCad2.jpeg" },
-            { "id": "renne", "label": "Sac cadeau avec dessin de renne", "price_week": 1.50, "image": "images/noel/PapCad3.jpeg" },
-            { "id": "Père Noel'", "label": "Sac cadeau avec dessin du père-noel'", "price_week": 1.50, "image": "images/noel/PapCad4.jpeg" },
-            { "id": "pain épice", "label": "Sac cadeau avec dessin de pain d'épice'", "price_week": 1.50, "image": "images/noel/PapCad5.jpeg" },
-            { "id": "personnages", "label": "Sac cadeau avec dessin de personnages", "price_week": 1.50, "image": "images/noel/PapCad6.jpeg" }
+            { "id": "Noeud", "label": "Sac cadeau avec dessin de noeuds", "price_week": 1.50, "image": "images/noel/SacCad1.jpeg" },
+            { "id": "Lutin", "label": "Sac cadeau avec dessin de lutin", "price_week": 1.50, "image": "images/noel/SacCad2.jpeg" },
+            { "id": "renne", "label": "Sac cadeau avec dessin de renne", "price_week": 1.50, "image": "images/noel/SacCad3.jpeg" },
+            { "id": "Père Noel'", "label": "Sac cadeau avec dessin du père-noel'", "price_week": 1.50, "image": "images/noel/SacCad4.jpeg" },
+            { "id": "pain épice", "label": "Sac cadeau avec dessin de pain d'épice'", "price_week": 1.50, "image": "images/noel/SacCad5.jpeg" },
+            { "id": "personnages", "label": "Sac cadeau avec dessin de personnages", "price_week": 1.50, "image": "images/noel/SacCad6.jpeg" }
         ],
         "description": "Sac cadeau de Noel avec différents design. ",
         "composants": "Papier certifié FSC® : éco-responsable."
