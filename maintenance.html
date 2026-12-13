@@ -72,100 +72,120 @@
             transform: translate3d(0, -26px, 0) scale(0.95);
         }
 
-        /* --- SCÈNE À 3 SLIDES INDÉPENDANTES (PAS DE SCROLL CONTINU) --- */
+        /* --- DÉFILEMENT NORMAL SUR TÉLÉPHONE (< 640px) --- */
         .slides-viewport {
             position: relative;
             flex: 1 1 auto;
-            height: calc(100dvh - 5rem);
-            min-height: 520px;
             width: 100%;
-            overflow: hidden;
+            height: auto;
+            overflow: visible;
         }
 
         .deck-slide {
-            position: absolute;
-            inset: 0;
+            position: relative;
             width: 100%;
-            height: 100%;
-            overflow-y: auto;
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transform: translate3d(0, 100%, 0);
-            transition:
-                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0s linear 1.15s;
-            will-change: transform, opacity;
-            z-index: 1;
-        }
-
-        .deck-slide.is-active {
+            height: auto;
+            overflow: visible;
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
-            transform: translate3d(0, 0, 0);
-            transition:
-                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0s linear 0s;
-            z-index: 10;
+            transform: none;
         }
 
-        /* Quand on scroll vers le bas : la slide sort vers le haut */
-        .deck-slide.is-exit-up {
-            opacity: 0;
-            visibility: visible;
-            pointer-events: none;
-            transform: translate3d(0, -100%, 0);
-            transition:
-                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0s linear 1.15s;
-            z-index: 5;
-        }
-
-        /* Quand on remonte : la slide sort vers le bas et la précédente revient d'en haut */
-        .deck-slide.is-exit-down {
-            opacity: 0;
-            visibility: visible;
-            pointer-events: none;
-            transform: translate3d(0, 100%, 0);
-            transition:
-                transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0s linear 1.15s;
-            z-index: 5;
-        }
-
-        .deck-slide.is-from-top {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transform: translate3d(0, -100%, 0);
-            transition: none;
-            z-index: 1;
-        }
-
-        .deck-slide.is-from-bottom {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transform: translate3d(0, 100%, 0);
-            transition: none;
-            z-index: 1;
-        }
-
-        /* Indicateur discret de slides à droite */
         .slide-dots {
-            position: fixed;
-            right: 1.25rem;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 35;
-            display: flex;
-            flex-direction: column;
-            gap: 0.65rem;
+            display: none;
+        }
+
+        /* --- SCÈNE À 3 SLIDES INDÉPENDANTES SUR GRAND ÉCRAN (>= 640px) --- */
+        @media (min-width: 640px) {
+            .slides-viewport {
+                height: calc(100dvh - 5rem);
+                min-height: 520px;
+                overflow: hidden;
+            }
+
+            .deck-slide {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                overflow-y: auto;
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translate3d(0, 100%, 0);
+                transition:
+                    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                    visibility 0s linear 1.15s;
+                will-change: transform, opacity;
+                z-index: 1;
+            }
+
+            .deck-slide.is-active {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transform: translate3d(0, 0, 0);
+                transition:
+                    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                    visibility 0s linear 0s;
+                z-index: 10;
+            }
+
+            .deck-slide.is-exit-up {
+                opacity: 0;
+                visibility: visible;
+                pointer-events: none;
+                transform: translate3d(0, -100%, 0);
+                transition:
+                    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                    visibility 0s linear 1.15s;
+                z-index: 5;
+            }
+
+            .deck-slide.is-exit-down {
+                opacity: 0;
+                visibility: visible;
+                pointer-events: none;
+                transform: translate3d(0, 100%, 0);
+                transition:
+                    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                    visibility 0s linear 1.15s;
+                z-index: 5;
+            }
+
+            .deck-slide.is-from-top {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translate3d(0, -100%, 0);
+                transition: none;
+                z-index: 1;
+            }
+
+            .deck-slide.is-from-bottom {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translate3d(0, 100%, 0);
+                transition: none;
+                z-index: 1;
+            }
+
+            .slide-dots {
+                position: fixed;
+                right: 1.25rem;
+                top: 50%;
+                transform: translateY(-50%);
+                z-index: 35;
+                display: flex;
+                flex-direction: column;
+                gap: 0.65rem;
+            }
         }
 
         .slide-dot-btn {
@@ -238,18 +258,18 @@
             </div>
         </header>
 
-        <!-- NAVIGATION LATÉRALE PAR SLIDE -->
+        <!-- NAVIGATION LATÉRALE PAR SLIDE (GRAND ÉCRAN) -->
         <div class="slide-dots" aria-label="Navigation entre les slides">
             <button type="button" class="slide-dot-btn is-current" onclick="goToSlide(0)" aria-label="Slide 1 : Maintenance & Réparation"></button>
             <button type="button" class="slide-dot-btn" onclick="goToSlide(1)" aria-label="Slide 2 : Ce que je fais et Tarifs"></button>
             <button type="button" class="slide-dot-btn" onclick="goToSlide(2)" aria-label="Slide 3 : Portfolio"></button>
         </div>
 
-        <!-- SCÈNE DES 3 SLIDES INDÉPENDANTES -->
+        <!-- CONTENEUR PRINCIPAL -->
         <main id="slides-viewport" class="slides-viewport">
 
-            <!-- SLIDE 1 : GRANDE IMAGE + TEXTE + BOUTON DEMANDER UN DEVIS -->
-            <section id="maintenance-slide-1" class="deck-slide is-active bg-slate-950 flex flex-col justify-end" data-slide-index="0">
+            <!-- SECTION 1 : GRANDE IMAGE + TEXTE + BOUTON DEMANDER UN DEVIS -->
+            <section id="maintenance-slide-1" class="deck-slide is-active bg-slate-950 flex flex-col justify-end min-h-[26rem] sm:min-h-0" data-slide-index="0">
                 <img src="images/maintenance.jpeg" alt="Atelier de maintenance CAZMAT à Duppigheim" class="absolute inset-0 w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20 pointer-events-none"></div>
 
@@ -265,7 +285,7 @@
                             <i class="fa-solid fa-envelope text-xs"></i>
                             <span>Demander un devis</span>
                         </a>
-                        <p class="text-xs sm:text-sm text-slate-200 inline-flex items-center gap-2">
+                        <p class="hidden sm:inline-flex text-sm text-slate-200 items-center gap-2">
                             <i class="fa-solid fa-arrow-down text-[#F57927] text-xs"></i>
                             <span>Descendez pour voir nos tarifs</span>
                         </p>
@@ -273,14 +293,14 @@
                 </div>
             </section>
 
-            <!-- SLIDE 2 : CE QUE JE FAIS & TARIFS -->
+            <!-- SECTION 2 : CE QUE JE FAIS & TARIFS -->
             <section id="maintenance-slide-2" class="deck-slide is-from-bottom bg-[#f8fafc] py-10 md:py-14 px-6" data-slide-index="1">
                 <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
 
                     <!-- CE QUE JE FAIS -->
                     <div class="lg:col-span-7 space-y-5">
                         <div class="space-y-1">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-[#F57927]">Slide 2 / 3 · Savoir-faire</span>
+                            <span class="hidden sm:inline text-xs font-semibold uppercase tracking-wider text-[#F57927]">Slide 2 / 3 · Savoir-faire</span>
                             <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Ce que je fais</h2>
                             <p class="text-sm text-slate-600">
                                 Intervention sur différents types de matériels, du diagnostic jusqu'au remplacement de composants.
@@ -370,7 +390,7 @@
                                 <span>Demander un devis</span>
                                 <i class="fa-solid fa-arrow-right text-xs"></i>
                             </a>
-                            <p class="text-xs text-slate-600 inline-flex items-center gap-2">
+                            <p class="hidden sm:inline-flex text-xs text-slate-600 items-center gap-2">
                                 <i class="fa-solid fa-arrow-down text-[#F57927] text-xs"></i>
                                 <span>Descendez pour découvrir nos réalisations précédentes</span>
                             </p>
@@ -380,18 +400,18 @@
                 </div>
             </section>
 
-            <!-- SLIDE 3 : PORTFOLIO DE MES RÉPARATIONS -->
+            <!-- SECTION 3 : PORTFOLIO DE MES RÉPARATIONS -->
             <section id="maintenance-slide-3" class="deck-slide is-from-bottom bg-white py-10 md:py-14 px-6" data-slide-index="2">
                 <div class="max-w-6xl mx-auto space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
                         <div class="space-y-1">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-[#F57927]">Slide 3 / 3 · Réalisations</span>
+                            <span class="hidden sm:inline text-xs font-semibold uppercase tracking-wider text-[#F57927]">Slide 3 / 3 · Réalisations</span>
                             <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Portfolio de mes réparations</h2>
                             <p class="text-sm text-slate-600">
                                 Exemples concrets d'interventions réalisées à l'atelier. Cliquez sur un dossier pour voir les photos, vidéos et le diagnostic.
                             </p>
                         </div>
-                        <button type="button" onclick="prevSlide()" class="btn-secondary px-4 py-2.5 inline-flex items-center gap-2 self-start sm:self-auto">
+                        <button type="button" onclick="prevSlide()" class="hidden sm:inline-flex btn-secondary px-4 py-2.5 items-center gap-2 self-start sm:self-auto">
                             <i class="fa-solid fa-arrow-up text-xs"></i>
                             <span>Remonter</span>
                         </button>
@@ -502,12 +522,16 @@
             icon.classList.toggle('fa-xmark');
         }
 
-        // --- GESTION DES 3 SLIDES INDÉPENDANTES (SCROLL VERS LE BAS / REMONTER VERS LE HAUT) ---
+        // --- GESTION DES SLIDES SUR GRAND ÉCRAN (>= 640px) ; DÉFILEMENT NORMAL SUR TÉLÉPHONE ---
         const slides = Array.from(document.querySelectorAll('.deck-slide'));
         const dots = Array.from(document.querySelectorAll('.slide-dot-btn'));
         let activeSlideIdx = 0;
         let slideAnimating = false;
         let wheelLockTimer = null;
+
+        function isMobileViewport() {
+            return window.innerWidth < 640;
+        }
 
         function syncDots(idx) {
             dots.forEach((dot, i) => {
@@ -516,6 +540,7 @@
         }
 
         function goToSlide(targetIdx) {
+            if (isMobileViewport()) return;
             if (slideAnimating) return;
             if (targetIdx < 0 || targetIdx >= slides.length || targetIdx === activeSlideIdx) return;
 
@@ -557,6 +582,7 @@
         }
 
         window.addEventListener('wheel', (e) => {
+            if (isMobileViewport()) return;
             const detailModal = document.getElementById('reparation-detail-modal');
             const lightbox = document.getElementById('media-lightbox');
             if ((detailModal && !detailModal.classList.contains('hidden')) || (lightbox && !lightbox.classList.contains('hidden'))) {
@@ -586,12 +612,14 @@
 
         let touchStartY = 0;
         window.addEventListener('touchstart', (e) => {
+            if (isMobileViewport()) return;
             if (e.touches && e.touches.length === 1) {
                 touchStartY = e.touches[0].clientY;
             }
         }, { passive: true });
 
         window.addEventListener('touchend', (e) => {
+            if (isMobileViewport()) return;
             if (!e.changedTouches || !e.changedTouches.length) return;
             const deltaY = touchStartY - e.changedTouches[0].clientY;
             if (Math.abs(deltaY) < 55) return;
@@ -608,6 +636,7 @@
         }, { passive: true });
 
         window.addEventListener('keydown', (e) => {
+            if (isMobileViewport()) return;
             if (e.key === 'ArrowDown' || e.key === 'PageDown') {
                 const currentSlide = slides[activeSlideIdx];
                 if (currentSlide.scrollTop + currentSlide.clientHeight >= currentSlide.scrollHeight - 4) {
