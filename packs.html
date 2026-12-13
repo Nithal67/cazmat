@@ -131,48 +131,52 @@
             }
         }
 
-        /* Fiche produit : ajustée à la hauteur de l'écran sur téléphone */
+        /* Fiche produit : compacte et ajustée à l'écran sur téléphone (< 640px) */
         #product-pop-layer {
             position: fixed;
             inset: 0;
             z-index: 80;
             background-color: rgba(2, 6, 23, 0.65);
-            display: flex;
-            align-items: center;
-            justify-content: center;
             padding: 0.5rem;
             overflow: hidden;
         }
 
         #product-pop-card {
             position: relative;
+            margin: 0 auto;
             background-color: #ffffff;
             color: #0f172a;
-            border-radius: 0.875rem;
+            border-radius: 0.85rem;
             border: 1px solid #e2e8f0;
             box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.45);
             width: 100%;
-            max-width: 100%;
+            height: calc(100dvh - 1rem);
             max-height: calc(100dvh - 1rem);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
         }
 
         @media (min-width: 640px) {
             #product-pop-layer {
-                display: block;
                 padding: 1.5rem;
                 overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
             }
 
             #product-pop-card {
                 position: fixed;
                 top: 50%;
                 left: 50%;
+                margin: 0;
                 transform: translate(-50%, -50%);
-                border-radius: 1rem;
                 width: min(72rem, calc(100vw - 3rem));
+                height: auto;
                 max-height: calc(100dvh - 3rem);
+                display: block;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
             }
         }
 
@@ -499,22 +503,22 @@
 
     </div>
 
-    <!-- FICHE PRODUIT COMPACTE SUR TÉLÉPHONE, LARGE SUR GRAND ÉCRAN -->
+    <!-- FICHE PRODUIT : FORMAT PLEIN ÉCRAN COMPACT SUR TÉLÉPHONE, MODALE CENTRÉE SUR GRAND ÉCRAN -->
     <div id="product-pop-layer" class="hidden" onclick="closeProductModal()">
-        <div id="product-pop-card" class="p-3 sm:p-6 md:p-8 space-y-2.5 sm:space-y-6" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-start gap-2 pb-2 sm:pb-4 border-b border-slate-200">
+        <div id="product-pop-card" class="p-3 sm:p-6 md:p-8 sm:space-y-6" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-start gap-2 pb-2 sm:pb-4 border-b border-slate-200 shrink-0">
                 <div class="min-w-0">
-                    <h3 id="pop-prod-title" class="font-bold text-sm sm:text-xl text-slate-900 leading-snug line-clamp-2 sm:line-clamp-none">Détails du produit</h3>
+                    <h3 id="pop-prod-title" class="font-bold text-sm sm:text-xl text-slate-900 line-clamp-1 sm:line-clamp-none sm:break-words">Détails du produit</h3>
                     <span id="pop-prod-price" class="text-sm sm:text-lg font-bold text-[#F57927] block">0,00 €</span>
                 </div>
-                <button type="button" onclick="closeProductModal()" aria-label="Fermer la fiche produit" class="text-slate-400 hover:text-slate-700 text-lg sm:text-xl p-1 shrink-0 cursor-pointer">
+                <button type="button" onclick="closeProductModal()" aria-label="Fermer la fiche produit" class="text-slate-400 hover:text-slate-700 text-lg sm:text-xl p-0.5 sm:p-1 shrink-0 cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="grid md:grid-cols-12 gap-2.5 sm:gap-6 items-start">
+            <div class="grid md:grid-cols-12 gap-2.5 sm:gap-6 items-start flex-1 sm:flex-initial min-h-0">
                 <div class="md:col-span-8 space-y-1.5 sm:space-y-3">
-                    <div id="pop-img-container" class="flex items-center justify-center h-28 sm:h-[26rem] md:h-[32rem] bg-slate-50 rounded-lg sm:rounded-xl p-2 sm:p-4 overflow-hidden">
+                    <div id="pop-img-container" class="flex items-center justify-center h-28 sm:h-[26rem] md:h-[32rem] bg-slate-50 rounded-lg sm:rounded-xl p-1.5 sm:p-4 overflow-hidden">
                         <img id="pop-prod-img" src="" alt="" class="w-full h-full object-contain">
                     </div>
                     <div id="pop-thumbnails" class="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto pb-0.5 sm:pb-1"></div>
@@ -527,7 +531,7 @@
                     </div>
                     <div>
                         <span class="font-semibold text-slate-900 block mb-0.5 sm:mb-1">Composants &amp; Ingrédients</span>
-                        <p id="pop-prod-composants" class="text-slate-600 surface-muted p-2 sm:p-3.5 leading-snug line-clamp-2 sm:line-clamp-none">-</p>
+                        <p id="pop-prod-composants" class="text-slate-600 surface-muted p-2 sm:p-3.5 leading-snug sm:leading-relaxed line-clamp-1 sm:line-clamp-none">-</p>
                     </div>
                     <div>
                         <span class="font-semibold text-slate-900 block mb-0.5 sm:mb-1">Sécurité &amp; Danger</span>
@@ -537,12 +541,12 @@
                     <!-- DÉCLINAISONS -->
                     <div id="pop-variants-box" class="hidden space-y-1 sm:space-y-2 pt-1.5 sm:pt-2 border-t border-slate-200">
                         <label for="pop-variant-select" class="block text-[11px] sm:text-xs font-semibold text-slate-900">
-                            Variante <span class="text-[#F57927]">*</span>
+                            Choisir une variante <span class="text-[#F57927]">*</span>
                         </label>
-                        <select id="pop-variant-select" onchange="onVariantChange()" class="form-input w-full py-1.5 sm:py-2 text-xs">
+                        <select id="pop-variant-select" onchange="onVariantChange()" class="form-input w-full text-[11px] sm:text-xs py-1.5 sm:py-2">
                             <option value="">-- Sélectionnez une variante --</option>
                         </select>
-                        <p id="pop-variant-error" class="hidden text-[11px] font-semibold text-[#c2410c]">
+                        <p id="pop-variant-error" class="hidden text-[10px] sm:text-[11px] font-semibold text-[#c2410c]">
                             Veuillez sélectionner une variante avant d'ajouter au panier.
                         </p>
                     </div>
@@ -550,15 +554,15 @@
                     <!-- QUANTITÉ & AJOUTER AU PANIER -->
                     <div class="pt-2 sm:pt-3 border-t border-slate-200 space-y-2 sm:space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold text-slate-700">Quantité :</span>
-                            <div class="flex items-center gap-2 surface-muted p-0.5 sm:p-1">
+                            <span class="text-[11px] sm:text-xs font-semibold text-slate-700">Quantité :</span>
+                            <div class="flex items-center gap-1.5 sm:gap-2 surface-muted p-0.5 sm:p-1">
                                 <button type="button" onclick="changePopQty(-1)" aria-label="Diminuer la quantité" class="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold hover:border-[#F57927] hover:text-[#F57927] transition cursor-pointer">-</button>
                                 <span id="pop-prod-qty" class="text-xs sm:text-sm font-bold w-5 sm:w-6 text-center text-slate-900">1</span>
                                 <button type="button" onclick="changePopQty(1)" aria-label="Augmenter la quantité" class="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-[#F57927] text-white text-xs sm:text-sm font-bold hover:bg-[#ea580c] transition cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <button type="button" id="pop-add-btn" onclick="addPopProductToCart()" class="btn-primary w-full py-2.5 sm:py-3 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
+                        <button type="button" id="pop-add-btn" onclick="addPopProductToCart()" class="btn-primary w-full py-2 sm:py-3 text-xs inline-flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-cart-plus"></i>
                             <span>Ajouter au panier</span>
                         </button>
@@ -566,8 +570,8 @@
                 </div>
             </div>
 
-            <div class="pt-2 sm:pt-4 border-t border-slate-200 flex justify-end">
-                <button type="button" onclick="closeProductModal()" class="btn-secondary w-full sm:w-auto py-2 sm:py-2.5 px-5 text-xs cursor-pointer">Fermer</button>
+            <div class="pt-2 sm:pt-4 border-t border-slate-200 flex justify-end shrink-0">
+                <button type="button" onclick="closeProductModal()" class="btn-secondary w-full sm:w-auto py-1.5 sm:py-2.5 px-5 text-xs cursor-pointer">Fermer</button>
             </div>
         </div>
     </div>
@@ -789,7 +793,7 @@
                 const safeSrc = String(src).replace(/'/g, "\\'");
                 return `
                     <button type="button" onclick="selectThumbnail('${safeSrc}')" aria-label="Photo ${idx + 1}"
-                        class="w-10 h-10 sm:w-16 sm:h-16 rounded-md sm:rounded-lg border-2 overflow-hidden shrink-0 bg-white p-0.5 sm:p-1 transition cursor-pointer ${
+                        class="w-9 h-9 sm:w-16 sm:h-16 rounded-md sm:rounded-lg border-2 overflow-hidden shrink-0 bg-white p-0.5 sm:p-1 transition cursor-pointer ${
                             isActive ? 'border-[#F57927]' : 'border-slate-200 hover:border-slate-400'
                         }">
                         <img src="${src}" alt="${prod.name} - photo ${idx + 1}" class="w-full h-full object-contain">
@@ -922,9 +926,9 @@
                 addBtn.disabled = false;
             }
 
-            const card = document.getElementById('product-pop-card');
-            card.scrollTop = 0;
-            document.getElementById('product-pop-layer').classList.remove('hidden');
+            const layer = document.getElementById('product-pop-layer');
+            layer.scrollTop = 0;
+            layer.classList.remove('hidden');
         }
 
         function onVariantChange() {
@@ -1173,4 +1177,3 @@
     </script>
 </body>
 </html>
-```[cite: 8]
