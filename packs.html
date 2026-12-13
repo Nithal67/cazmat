@@ -180,6 +180,43 @@
             }
         }
 
+        /* Lightbox toujours au premier plan et centrée sur l'écran */
+        #lightbox-modal {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            z-index: 9999 !important;
+            background-color: rgba(2, 6, 23, 0.95) !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        #lightbox-modal.hidden {
+            display: none !important;
+        }
+
+        /* Bouton panier toujours fixé en bas à droite de l'écran sur téléphone */
+        #mobile-cart-fab {
+            position: fixed !important;
+            right: 1rem !important;
+            bottom: 1rem !important;
+            top: auto !important;
+            left: auto !important;
+            z-index: 9990 !important;
+        }
+
+        @media (min-width: 640px) {
+            #mobile-cart-fab {
+                display: none !important;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .page-enter-wrap,
             .combo-exit-overlay {
@@ -445,15 +482,6 @@
             </div>
         </main>
 
-        <!-- BOUTON PANIER FLOTTANT EN BAS À DROITE SUR TÉLÉPHONE -->
-        <button type="button" onclick="scrollToCartPanel()" aria-label="Accéder au panier"
-            class="sm:hidden fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#F57927] hover:bg-[#ea580c] text-white shadow-xl flex items-center justify-center transition cursor-pointer">
-            <i class="fa-solid fa-cart-shopping text-lg"></i>
-            <span id="floating-cart-badge" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-slate-950 text-white text-[11px] font-bold flex items-center justify-center border border-white">
-                0
-            </span>
-        </button>
-
         <!-- POP-UP EXPLICATIVE CONSIGNE -->
         <div id="consigne-modal" class="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4 hidden" onclick="closeConsigneModal()">
             <div class="modal-panel p-6 md:p-8 max-w-md w-full space-y-5 relative text-center" onclick="event.stopPropagation()">
@@ -492,13 +520,6 @@
             </div>
         </div>
 
-        <div id="lightbox-modal" class="fixed inset-0 bg-slate-950/90 z-50 flex items-center justify-center p-4 hidden" onclick="closeLightboxModal()">
-            <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
-                <button type="button" onclick="closeLightboxModal()" aria-label="Fermer l'aperçu" class="mb-3 self-end text-white hover:text-[#F57927] text-xl"><i class="fa-solid fa-xmark"></i></button>
-                <img id="lightbox-img" src="" alt="Agrandissement" class="max-h-[80vh] max-w-full object-contain rounded-lg border border-slate-700">
-            </div>
-        </div>
-
         <!-- FOOTER (NOIR & ORANGE) -->
         <footer class="site-footer py-8 text-center text-xs shrink-0">
             <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -511,6 +532,15 @@
         </footer>
 
     </div>
+
+    <!-- BOUTON PANIER FIXÉ EN BAS À DROITE DE L'ÉCRAN SUR TÉLÉPHONE -->
+    <button id="mobile-cart-fab" type="button" onclick="scrollToCartPanel()" aria-label="Accéder au panier"
+        class="w-14 h-14 rounded-full bg-[#F57927] hover:bg-[#ea580c] text-white shadow-xl flex items-center justify-center transition cursor-pointer">
+        <i class="fa-solid fa-cart-shopping text-lg"></i>
+        <span id="floating-cart-badge" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-slate-950 text-white text-[11px] font-bold flex items-center justify-center border border-white">
+            0
+        </span>
+    </button>
 
     <!-- FICHE PRODUIT : FORMAT PLEIN ÉCRAN COMPACT SUR TÉLÉPHONE, MODALE CENTRÉE SUR GRAND ÉCRAN -->
     <div id="product-pop-layer" class="hidden" onclick="closeProductModal()">
@@ -582,6 +612,17 @@
             <div class="pt-2 sm:pt-4 border-t border-slate-200 flex justify-end shrink-0">
                 <button type="button" onclick="closeProductModal()" class="btn-secondary w-full sm:w-auto py-1.5 sm:py-2.5 px-5 text-xs cursor-pointer">Fermer</button>
             </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX PLEIN ÉCRAN CENTRÉE AU-DESSUS DE TOUT -->
+    <div id="lightbox-modal" class="hidden" onclick="closeLightboxModal()">
+        <div class="relative w-full max-w-4xl max-h-[90dvh] flex flex-col items-center justify-center gap-2" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeLightboxModal()" aria-label="Fermer l'aperçu"
+                class="self-end w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white hover:text-[#F57927] flex items-center justify-center text-xl transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="Agrandissement" class="max-h-[78dvh] max-w-full w-auto h-auto object-contain rounded-lg border border-slate-700 bg-slate-900">
         </div>
     </div>
 
@@ -774,8 +815,9 @@
         function openMobilePopImageLightbox() {
             if (window.innerWidth >= 640) return;
             const img = document.getElementById('pop-prod-img');
-            if (img && img.src) {
-                openLightbox(img.src);
+            const currentSrc = img ? (img.getAttribute('src') || img.src) : '';
+            if (currentSrc) {
+                openLightbox(currentSrc);
             }
         }
 
@@ -1197,10 +1239,19 @@
         function openGalleryModal() { document.getElementById('gallery-modal').classList.remove('hidden'); }
         function closeGalleryModal() { document.getElementById('gallery-modal').classList.add('hidden'); }
         function openLightbox(imgSrc) {
-            document.getElementById('lightbox-img').src = imgSrc;
-            document.getElementById('lightbox-modal').classList.remove('hidden');
+            const lbImg = document.getElementById('lightbox-img');
+            const lbModal = document.getElementById('lightbox-modal');
+            if (!lbImg || !lbModal || !imgSrc) return;
+            lbImg.removeAttribute('srcset');
+            lbImg.src = imgSrc;
+            lbModal.classList.remove('hidden');
         }
-        function closeLightboxModal() { document.getElementById('lightbox-modal').classList.add('hidden'); }
+        function closeLightboxModal() {
+            const lbModal = document.getElementById('lightbox-modal');
+            const lbImg = document.getElementById('lightbox-img');
+            if (lbModal) lbModal.classList.add('hidden');
+            if (lbImg) lbImg.src = '';
+        }
     </script>
 </body>
 </html>
