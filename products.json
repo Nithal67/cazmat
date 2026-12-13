@@ -60,5 +60,31 @@
         "price_week": 0.19,
         "image": "images/50l.jpeg",
         "description": "Sac poubelle d'une contenance de 50 L ultra résistant. Fermeture à ficelle. Qualité professionnelle garantie."
+    },
+    {
+        "id": 9,
+        "name": "Sac cadeau avec un noeud",
+        "price_week": 1.50,
+        "image": "images/SacNoeud1.jpeg",
+        "images": [
+            "images/SacNoeud1.jpeg",
+            "images/SacNoeud2.jpeg",
+            "images/SacNoeud3.jpeg",
+            "images/SacNoeud4.jpeg",
+            "images/SacNoeud5.jpeg",
+            "images/SacNoeud6.jpeg",
+            "images/SacNoeud7.jpeg"
+        ],
+        "variants": [
+            { "id": "Noir", "label": "Sac cadeau noir avec noeuds", "price_week": 1.50, "image": "images/SacNoeud1.jpeg" },
+            { "id": "vert", "label": "Sac cadeau vert avec noeuds", "price_week": 1.50, "image": "images/SacNoeud2.jpeg" },
+            { "id": "rose pâle", "label": "Sac cadeau rose pâle avec noeuds", "price_week": 1.50, "image": "images/SacNoeud3.jpeg" },
+            { "id": "jaune", "label": "Sac cadeau jaune avec noeuds'", "price_week": 1.50, "image": "images/SacNoeud4.jpeg" },
+            { "id": "bleu foncé", "label": "Sac cadeau bleu foncé avec noeuds'", "price_week": 1.50, "image": "images/SacNoeud5.jpeg" },
+            { "id": "rose", "label": "Sac cadeau rose avec noeuds", "price_week": 1.50, "image": "images/SacNoeud6.jpeg" },
+            { "id": "bleu clair", "label": "Sac cadeau bleu clair avec noeuds", "price_week": 1.50, "image": "images/SacNoeud7.jpeg" }
+        ],
+        "description": "Sac cadeau avec différents design. ",
+        "composants": "Papier certifié FSC® : éco-responsable."
     }
 ]

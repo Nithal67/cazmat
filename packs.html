@@ -65,6 +65,42 @@
             transform: translate3d(0, -26px, 0) scale(0.95);
         }
 
+        /* Barre de raccourcis catégories en haut */
+        .category-jump-bar {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 35;
+        }
+
+        .category-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.5rem 0.95rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #334155;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .category-pill:hover,
+        .category-pill.is-active {
+            background-color: #f57927;
+            border-color: #f57927;
+            color: #ffffff;
+        }
+
+        .category-section {
+            scroll-margin-top: 5.5rem;
+        }
+
         /* Carte catalogue épurée : bloc blanc titre+prix au-dessus, très grande photo sans contour */
         .catalog-tile {
             background-color: transparent;
@@ -95,28 +131,46 @@
             }
         }
 
-        /* Fiche produit centrée sur l'écran visible (viewport), quel que soit le scroll */
+        /* Fiche produit : défilement fluide sur téléphone, centrée sur grand écran */
         #product-pop-layer {
             position: fixed;
             inset: 0;
             z-index: 80;
-            background-color: rgba(2, 6, 23, 0.55);
+            background-color: rgba(2, 6, 23, 0.65);
+            padding: 0.75rem;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         #product-pop-card {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 81;
+            position: relative;
+            margin: 0 auto;
             background-color: #ffffff;
             color: #0f172a;
             border-radius: 1rem;
             border: 1px solid #e2e8f0;
             box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.45);
-            width: min(72rem, calc(100vw - 1.5rem));
+            width: 100%;
+            max-width: 72rem;
             max-height: calc(100dvh - 1.5rem);
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (min-width: 640px) {
+            #product-pop-layer {
+                padding: 1.5rem;
+            }
+
+            #product-pop-card {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                margin: 0;
+                transform: translate(-50%, -50%);
+                width: min(72rem, calc(100vw - 3rem));
+                max-height: calc(100dvh - 3rem);
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -178,6 +232,35 @@
             <span>Jusqu'au 25 décembre, profitez de -25 % avec le code <span class="underline decoration-white underline-offset-4 font-bold">NOEL25</span></span>
         </div>
 
+        <!-- BARRE DE CATÉGORIES TOUT EN HAUT -->
+        <div id="category-bar" class="category-jump-bar" aria-label="Catégories du catalogue">
+            <div class="max-w-7xl mx-auto px-6 py-3 flex items-center gap-2 overflow-x-auto">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
+                    Catégories :
+                </span>
+                <a href="#cat-saison" data-cat-link="saison" onclick="highlightCategoryLink('saison')" class="category-pill is-active">
+                    <i class="fa-solid fa-snowflake text-[#F57927]"></i>
+                    <span>Articles de saison</span>
+                </a>
+                <a href="#cat-menagers" data-cat-link="menagers" onclick="highlightCategoryLink('menagers')" class="category-pill">
+                    <i class="fa-solid fa-spray-can-sparkles text-[#F57927]"></i>
+                    <span>Produits ménagers</span>
+                </a>
+                <a href="#cat-consommables" data-cat-link="consommables" onclick="highlightCategoryLink('consommables')" class="category-pill">
+                    <i class="fa-solid fa-box-open text-[#F57927]"></i>
+                    <span>Consommables</span>
+                </a>
+                <a href="#cat-cadeau" data-cat-link="cadeau" onclick="highlightCategoryLink('cadeau')" class="category-pill">
+                    <i class="fa-solid fa-gift text-[#F57927]"></i>
+                    <span>Cadeau</span>
+                </a>
+                <a href="#cat-autre" data-cat-link="autre" onclick="highlightCategoryLink('autre')" class="category-pill">
+                    <i class="fa-solid fa-layer-group text-[#F57927]"></i>
+                    <span>Autre</span>
+                </a>
+            </div>
+        </div>
+
         <!-- MAIN -->
         <main class="flex-grow py-12 px-6 max-w-7xl mx-auto w-full space-y-10">
 
@@ -218,44 +301,84 @@
                 </div>
             </div>
 
-            <!-- SECTION PRINCIPALE : CATALOGUE + PANIER -->
+            <!-- SECTION PRINCIPALE : CATÉGORIES + PANIER -->
             <div class="grid lg:grid-cols-12 gap-8 items-start">
 
-                <!-- CATALOGUE PRODUITS (GRANDE GRILLE) -->
-                <div class="lg:col-span-8 space-y-10">
+                <!-- COLONNE ARTICLES PAR CATÉGORIE -->
+                <div class="lg:col-span-8 space-y-12">
 
-                    <!-- TOUT EN HAUT : ARTICLES SAISONNIERS -->
-                    <section id="seasonal-section" class="space-y-5">
+                    <!-- 1. ARTICLES DE SAISON -->
+                    <section id="cat-saison" class="category-section space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
                             <div class="flex items-center gap-2.5">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold badge-accent">
                                     <i class="fa-solid fa-clock"></i> Édition limitée
                                 </span>
-                                <h2 class="text-xl font-bold text-slate-900">Articles saisonniers</h2>
+                                <h2 class="text-xl font-bold text-slate-900">Articles de saison</h2>
                             </div>
                             <div id="seasonal-countdown" class="text-xs font-bold text-[#F57927] bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-lg">
                                 Fin dans : 20j 00h 00m 00s
                             </div>
                         </div>
-                        <div id="seasonal-products-container" class="grid sm:grid-cols-2 gap-8">
+                        <div id="cat-saison-container" class="grid sm:grid-cols-2 gap-8">
                             <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
-                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des articles saisonniers...
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des articles de saison...
                             </div>
                         </div>
                     </section>
 
-                    <!-- CATALOGUE CLASSIQUE -->
-                    <section class="space-y-5">
+                    <!-- 2. PRODUITS MÉNAGERS -->
+                    <section id="cat-menagers" class="category-section space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                            <h2 class="text-xl font-bold text-slate-900">Catalogue des produits</h2>
+                            <h2 class="text-xl font-bold text-slate-900">Produits ménagers</h2>
                             <span class="text-xs font-semibold text-[#F57927]">Min. 5,00 € d'articles</span>
                         </div>
-                        <div id="products-catalog-container" class="grid sm:grid-cols-2 gap-8">
+                        <div id="cat-menagers-container" class="grid sm:grid-cols-2 gap-8">
                             <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
-                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement du catalogue...
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des produits ménagers...
                             </div>
                         </div>
                     </section>
+
+                    <!-- 3. CONSOMMABLES -->
+                    <section id="cat-consommables" class="category-section space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                            <h2 class="text-xl font-bold text-slate-900">Consommables</h2>
+                            <span class="text-xs font-semibold text-slate-500">Usage quotidien</span>
+                        </div>
+                        <div id="cat-consommables-container" class="grid sm:grid-cols-2 gap-8">
+                            <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des consommables...
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 4. CADEAU -->
+                    <section id="cat-cadeau" class="category-section space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                            <h2 class="text-xl font-bold text-slate-900">Cadeau</h2>
+                            <span class="text-xs font-semibold text-slate-500">Emballages &amp; sacs</span>
+                        </div>
+                        <div id="cat-cadeau-container" class="grid sm:grid-cols-2 gap-8">
+                            <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des articles cadeau...
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. AUTRE -->
+                    <section id="cat-autre" class="category-section space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                            <h2 class="text-xl font-bold text-slate-900">Autre</h2>
+                            <span class="text-xs font-semibold text-slate-500">Autres références</span>
+                        </div>
+                        <div id="cat-autre-container" class="grid sm:grid-cols-2 gap-8">
+                            <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des autres articles...
+                            </div>
+                        </div>
+                    </section>
+
                 </div>
 
                 <!-- PANIER -->
@@ -373,41 +496,42 @@
 
     </div>
 
-    <!-- FICHE PRODUIT CENTRÉE SUR L'ÉCRAN -->
+    <!-- FICHE PRODUIT ADAPTÉE TÉLÉPHONE & GRAND ÉCRAN -->
     <div id="product-pop-layer" class="hidden" onclick="closeProductModal()">
-        <div id="product-pop-card" class="p-6 md:p-8 space-y-6" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-start gap-4 pb-4 border-b border-slate-200">
-                <div>
-                    <h3 id="pop-prod-title" class="font-bold text-xl text-slate-900">Détails du produit</h3>
-                    <span id="pop-prod-price" class="text-lg font-bold text-[#F57927] block mt-0.5">0,00 €</span>
+        <div id="product-pop-card" class="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6" onclick="event.stopPropagation()">
+            <div class="sticky top-0 bg-white z-10 flex justify-between items-start gap-3 pb-3 sm:pb-4 border-b border-slate-200">
+                <div class="min-w-0">
+                    <h3 id="pop-prod-title" class="font-bold text-lg sm:text-xl text-slate-900 break-words">Détails du produit</h3>
+                    <span id="pop-prod-price" class="text-base sm:text-lg font-bold text-[#F57927] block mt-0.5">0,00 €</span>
                 </div>
-                <button type="button" onclick="closeProductModal()" aria-label="Fermer la fiche produit" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">
+                <button type="button" onclick="closeProductModal()" aria-label="Fermer la fiche produit" class="text-slate-400 hover:text-slate-700 text-xl p-1 shrink-0 cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="grid md:grid-cols-12 gap-6 items-start">
-                <div class="md:col-span-8 space-y-3">
-                    <div id="pop-img-container" class="flex items-center justify-center h-[26rem] sm:h-[32rem] bg-slate-50 rounded-xl p-4 overflow-hidden">
+            <div class="grid md:grid-cols-12 gap-5 sm:gap-6 items-start">
+                <div class="md:col-span-8 space-y-2.5 sm:space-y-3">
+                    <div id="pop-img-container" class="flex items-center justify-center h-52 sm:h-[26rem] md:h-[32rem] bg-slate-50 rounded-xl p-3 sm:p-4 overflow-hidden">
                         <img id="pop-prod-img" src="" alt="" class="w-full h-full object-contain">
                     </div>
-                    <div id="pop-thumbnails" class="flex items-center gap-2.5 overflow-x-auto pb-1"></div>
+                    <div id="pop-thumbnails" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
                 </div>
-                <div class="md:col-span-4 space-y-4 text-xs sm:text-sm">
+
+                <div class="md:col-span-4 space-y-3.5 sm:space-y-4 text-xs sm:text-sm">
                     <div>
                         <span class="font-semibold text-slate-900 block mb-1">Description</span>
-                        <p id="pop-prod-desc" class="text-slate-600 surface-muted p-3.5 leading-relaxed">-</p>
+                        <p id="pop-prod-desc" class="text-slate-600 surface-muted p-3 sm:p-3.5 leading-relaxed">-</p>
                     </div>
                     <div>
                         <span class="font-semibold text-slate-900 block mb-1">Composants &amp; Ingrédients</span>
-                        <p id="pop-prod-composants" class="text-slate-600 surface-muted p-3.5">-</p>
+                        <p id="pop-prod-composants" class="text-slate-600 surface-muted p-3 sm:p-3.5">-</p>
                     </div>
                     <div>
                         <span class="font-semibold text-slate-900 block mb-1">Sécurité &amp; Danger</span>
-                        <p id="pop-prod-danger" class="text-slate-700 bg-orange-50 border border-orange-200 rounded-lg p-3.5 leading-relaxed">-</p>
+                        <p id="pop-prod-danger" class="text-slate-700 bg-orange-50 border border-orange-200 rounded-lg p-3 sm:p-3.5 leading-relaxed">-</p>
                     </div>
 
-                    <!-- DÉCLINAISONS (UNIQUEMENT ARTICLES SAISONNIERS AVEC VARIANTES) -->
+                    <!-- DÉCLINAISONS -->
                     <div id="pop-variants-box" class="hidden space-y-2 pt-2 border-t border-slate-200">
                         <label for="pop-variant-select" class="block text-xs font-semibold text-slate-900">
                             Choisir une variante <span class="text-[#F57927]">*</span>
@@ -420,11 +544,11 @@
                         </p>
                     </div>
 
-                    <!-- QUANTITÉ & AJOUTER AU PANIER SOUS "SÉCURITÉ & DANGER" -->
+                    <!-- QUANTITÉ & AJOUTER AU PANIER -->
                     <div class="pt-3 border-t border-slate-200 space-y-3">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-xs font-semibold text-slate-700">Quantité :</span>
-                            <div class="flex items-center gap-2.5 surface-muted p-1">
+                            <div class="flex items-center gap-2 surface-muted p-1">
                                 <button type="button" onclick="changePopQty(-1)" aria-label="Diminuer la quantité" class="w-8 h-8 rounded-md bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:border-[#F57927] hover:text-[#F57927] transition cursor-pointer">-</button>
                                 <span id="pop-prod-qty" class="text-sm font-bold w-6 text-center text-slate-900">1</span>
                                 <button type="button" onclick="changePopQty(1)" aria-label="Augmenter la quantité" class="w-8 h-8 rounded-md bg-[#F57927] text-white text-sm font-bold hover:bg-[#ea580c] transition cursor-pointer">+</button>
@@ -439,8 +563,8 @@
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-slate-200 flex justify-end">
-                <button type="button" onclick="closeProductModal()" class="btn-secondary px-5 py-2.5 text-xs cursor-pointer">Fermer</button>
+            <div class="pt-3 sm:pt-4 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeProductModal()" class="btn-secondary w-full sm:w-auto px-5 py-2.5 text-xs cursor-pointer">Fermer</button>
             </div>
         </div>
     </div>
@@ -451,6 +575,50 @@
         const SEASONAL_COUNTDOWN_DAYS = 20;
         const SEASONAL_JSON_URL = 'seasonal-products.json';
         const CATALOG_JSON_URL = 'products.json';
+
+        const CATEGORIES = [
+            { id: 'saison', label: 'Articles de saison', containerId: 'cat-saison-container', emptyText: 'Aucun article de saison disponible pour le moment.' },
+            { id: 'menagers', label: 'Produits ménagers', containerId: 'cat-menagers-container', emptyText: 'Aucun produit ménager dans cette catégorie.' },
+            { id: 'consommables', label: 'Consommables', containerId: 'cat-consommables-container', emptyText: 'Aucun consommable dans cette catégorie.' },
+            { id: 'cadeau', label: 'Cadeau', containerId: 'cat-cadeau-container', emptyText: 'Aucun article cadeau dans cette catégorie.' },
+            { id: 'autre', label: 'Autre', containerId: 'cat-autre-container', emptyText: 'Aucun autre article dans cette catégorie.' }
+        ];
+
+        function normalizeCategory(prod, defaultSource = 'catalog') {
+            const raw = String(prod.category || prod.categorie || '').trim().toLowerCase();
+            if (raw) {
+                if (['saison', 'articles de saison', 'article de saison', 'saisonnier', 'saisonniers', 'noel', 'noël'].includes(raw)) {
+                    return 'saison';
+                }
+                if (['menagers', 'ménagers', 'menager', 'ménager', 'produits menagers', 'produits ménagers', 'entretien', 'nettoyage'].includes(raw)) {
+                    return 'menagers';
+                }
+                if (['consommables', 'consommable', 'hygiene', 'hygiène', 'sacs', 'papier'].includes(raw)) {
+                    return 'consommables';
+                }
+                if (['cadeau', 'cadeaux', 'coffret', 'coffrets', 'paquet cadeau'].includes(raw)) {
+                    return 'cadeau';
+                }
+                if (['autre', 'autres', 'divers'].includes(raw)) {
+                    return 'autre';
+                }
+            }
+
+            if (defaultSource === 'seasonal') {
+                return 'saison';
+            }
+
+            if ([4, 5, 6].includes(Number(prod.id))) return 'menagers';
+            if ([1, 2, 3, 7, 8].includes(Number(prod.id))) return 'consommables';
+            if ([9].includes(Number(prod.id))) return 'cadeau';
+            return 'autre';
+        }
+
+        function highlightCategoryLink(catId) {
+            document.querySelectorAll('[data-cat-link]').forEach(link => {
+                link.classList.toggle('is-active', link.getAttribute('data-cat-link') === catId);
+            });
+        }
 
         // Transition d'entrée longue : le dégradé + texte restent affichés plus longtemps avant de s'effacer
         (function () {
@@ -532,8 +700,6 @@
             initImageZoom();
         });
 
-//gestion temps articles de saisons//
-
         function getSeasonalEndTimestamp() {
             const storageKey = `cazmat_seasonal_end_v1_${SEASONAL_COUNTDOWN_DAYS}d`;
             const durationMs = SEASONAL_COUNTDOWN_DAYS * 24 * 60 * 60 * 1000;
@@ -573,6 +739,9 @@
             const container = document.getElementById('pop-img-container');
             const img = document.getElementById('pop-prod-img');
             if (!container || !img) return;
+            const supportsHoverZoom = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            if (!supportsHoverZoom) return;
+
             container.addEventListener('mousemove', (e) => {
                 const rect = container.getBoundingClientRect();
                 const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -648,27 +817,31 @@
             `;
         }
 
-        async function loadAllProducts() {
-            const seasonalContainer = document.getElementById('seasonal-products-container');
-            const catalogContainer = document.getElementById('products-catalog-container');
+        function renderCategories() {
+            CATEGORIES.forEach(cat => {
+                const container = document.getElementById(cat.containerId);
+                if (!container) return;
+                const items = allProducts.filter(p => p._category === cat.id);
+                if (items.length === 0) {
+                    container.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">${cat.emptyText}</div>`;
+                } else {
+                    container.innerHTML = items.map(renderProductTile).join('');
+                }
+            });
+        }
 
+        async function loadAllProducts() {
             try {
                 const seasonalRes = await fetch(SEASONAL_JSON_URL);
                 const rawSeasonal = seasonalRes.ok ? await seasonalRes.json() : [];
                 seasonalProducts = (Array.isArray(rawSeasonal) ? rawSeasonal : []).map(prod => ({
                     ...prod,
                     _source: 'seasonal',
-                    _uid: `seasonal_${prod.id}`
+                    _uid: `seasonal_${prod.id}`,
+                    _category: normalizeCategory(prod, 'seasonal')
                 }));
-
-                if (seasonalProducts.length === 0) {
-                    seasonalContainer.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">Aucun article saisonnier disponible pour le moment.</div>`;
-                } else {
-                    seasonalContainer.innerHTML = seasonalProducts.map(renderProductTile).join('');
-                }
             } catch (err) {
                 seasonalProducts = [];
-                seasonalContainer.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">Erreur de chargement des articles saisonniers (${SEASONAL_JSON_URL}).</div>`;
             }
 
             try {
@@ -689,20 +862,18 @@
                     .map(item => ({
                         ...item.prod,
                         _source: 'catalog',
-                        _uid: `catalog_${item.prod.id}`
+                        _uid: `catalog_${item.prod.id}`,
+                        _category: normalizeCategory(item.prod, 'catalog')
                     }));
-
-                catalogContainer.innerHTML = catalogProducts.map(renderProductTile).join('');
             } catch (err) {
                 catalogProducts = [];
-                catalogContainer.innerHTML = `<div class="surface-card p-6 text-xs text-slate-500 sm:col-span-2 text-center">Erreur de chargement du catalogue (${CATALOG_JSON_URL}).</div>`;
             }
 
             allProducts = [...seasonalProducts, ...catalogProducts];
+            renderCategories();
             updateCartDisplay();
         }
 
-        // --- OUVERTURE DE LA FICHE PRODUIT AU CENTRE DE L'ÉCRAN ---
         function openProductModal(uid) {
             const prod = allProducts.find(p => p._uid === uid);
             if (!prod) return;
@@ -731,9 +902,9 @@
 
             variantError.classList.add('hidden');
 
-            const isSeasonalWithVariants = prod._source === 'seasonal' && Array.isArray(prod.variants) && prod.variants.length > 0;
+            const productHasVariants = Array.isArray(prod.variants) && prod.variants.length > 0;
 
-            if (isSeasonalWithVariants) {
+            if (productHasVariants) {
                 variantsBox.classList.remove('hidden');
                 variantSelect.innerHTML = `<option value="">-- Sélectionnez une variante --</option>` +
                     prod.variants.map(v => {
@@ -748,7 +919,9 @@
                 addBtn.disabled = false;
             }
 
-            document.getElementById('product-pop-layer').classList.remove('hidden');
+            const layer = document.getElementById('product-pop-layer');
+            layer.scrollTop = 0;
+            layer.classList.remove('hidden');
         }
 
         function onVariantChange() {
@@ -790,7 +963,7 @@
             const prod = allProducts.find(p => p._uid === activePopKey);
             if (!prod) return;
 
-            const hasVariants = prod._source === 'seasonal' && Array.isArray(prod.variants) && prod.variants.length > 0;
+            const hasVariants = Array.isArray(prod.variants) && prod.variants.length > 0;
             const variant = hasVariants
                 ? prod.variants.find(v => String(v.id) === String(activeVariantId))
                 : null;
@@ -997,3 +1170,4 @@
     </script>
 </body>
 </html>
+```[cite: 7, 8]
