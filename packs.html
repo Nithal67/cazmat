@@ -65,7 +65,7 @@
             transform: translate3d(0, -26px, 0) scale(0.95);
         }
 
-        /* Barre de raccourcis catégories en haut */
+        /* Barre d'onglets catégories en haut */
         .category-jump-bar {
             background-color: #ffffff;
             border-bottom: 1px solid #e2e8f0;
@@ -87,6 +87,7 @@
             border: 1px solid #e2e8f0;
             text-decoration: none;
             white-space: nowrap;
+            cursor: pointer;
             transition: all 0.2s ease;
         }
 
@@ -95,6 +96,10 @@
             background-color: #f57927;
             border-color: #f57927;
             color: #ffffff;
+        }
+
+        .category-pill.is-active i {
+            color: #ffffff !important;
         }
 
         .category-section {
@@ -276,32 +281,40 @@
             <span>Jusqu'au 25 décembre, profitez de -25 % avec le code <span class="underline decoration-white underline-offset-4 font-bold">NOEL25</span></span>
         </div>
 
-        <!-- BARRE DE CATÉGORIES TOUT EN HAUT -->
-        <div id="category-bar" class="category-jump-bar" aria-label="Catégories du catalogue">
+        <!-- BARRE D'ONGLETS CATÉGORIES TOUT EN HAUT -->
+        <div id="category-bar" class="category-jump-bar" role="tablist" aria-label="Onglets catégories du catalogue">
             <div class="max-w-7xl mx-auto px-6 py-3 flex items-center gap-2 overflow-x-auto">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
                     Catégories :
                 </span>
-                <a href="#cat-saison" data-cat-link="saison" onclick="highlightCategoryLink('saison')" class="category-pill is-active">
+                <button type="button" role="tab" aria-selected="false" data-cat-tab="tout" onclick="selectCategoryTab('tout')" class="category-pill">
+                    <i class="fa-solid fa-border-all text-[#F57927]"></i>
+                    <span>Tout</span>
+                </button>
+                <button type="button" role="tab" aria-selected="true" data-cat-tab="saison" onclick="selectCategoryTab('saison')" class="category-pill is-active">
                     <i class="fa-solid fa-snowflake text-[#F57927]"></i>
                     <span>Articles de saison</span>
-                </a>
-                <a href="#cat-menagers" data-cat-link="menagers" onclick="highlightCategoryLink('menagers')" class="category-pill">
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-cat-tab="menagers" onclick="selectCategoryTab('menagers')" class="category-pill">
                     <i class="fa-solid fa-spray-can-sparkles text-[#F57927]"></i>
                     <span>Produits ménagers</span>
-                </a>
-                <a href="#cat-consommables" data-cat-link="consommables" onclick="highlightCategoryLink('consommables')" class="category-pill">
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-cat-tab="consommables" onclick="selectCategoryTab('consommables')" class="category-pill">
                     <i class="fa-solid fa-box-open text-[#F57927]"></i>
-                    <span>Consommables</span>
-                </a>
-                <a href="#cat-cadeau" data-cat-link="cadeau" onclick="highlightCategoryLink('cadeau')" class="category-pill">
+                    <span>Consommables ménagers</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-cat-tab="table" onclick="selectCategoryTab('table')" class="category-pill">
+                    <i class="fa-solid fa-utensils text-[#F57927]"></i>
+                    <span>Art de la table</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-cat-tab="papeterie" onclick="selectCategoryTab('papeterie')" class="category-pill">
+                    <i class="fa-solid fa-scroll text-[#F57927]"></i>
+                    <span>Papeterie &amp; emballages</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-cat-tab="cadeau" onclick="selectCategoryTab('cadeau')" class="category-pill">
                     <i class="fa-solid fa-gift text-[#F57927]"></i>
                     <span>Cadeau</span>
-                </a>
-                <a href="#cat-autre" data-cat-link="autre" onclick="highlightCategoryLink('autre')" class="category-pill">
-                    <i class="fa-solid fa-layer-group text-[#F57927]"></i>
-                    <span>Autre</span>
-                </a>
+                </button>
             </div>
         </div>
 
@@ -348,11 +361,11 @@
             <!-- SECTION PRINCIPALE : CATÉGORIES + PANIER -->
             <div class="grid lg:grid-cols-12 gap-8 items-start">
 
-                <!-- COLONNE ARTICLES PAR CATÉGORIE -->
-                <div class="lg:col-span-8 space-y-12">
+                <!-- COLONNE ARTICLES PAR CATÉGORIE (ONGLETS) -->
+                <div id="catalog-tabs-column" class="lg:col-span-8 space-y-12">
 
                     <!-- 1. ARTICLES DE SAISON -->
-                    <section id="cat-saison" class="category-section space-y-5">
+                    <section id="cat-saison" data-cat-panel="saison" role="tabpanel" class="category-section space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
                             <div class="flex items-center gap-2.5">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold badge-accent">
@@ -372,7 +385,7 @@
                     </section>
 
                     <!-- 2. PRODUITS MÉNAGERS -->
-                    <section id="cat-menagers" class="category-section space-y-5">
+                    <section id="cat-menagers" data-cat-panel="menagers" role="tabpanel" class="category-section hidden space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                             <h2 class="text-xl font-bold text-slate-900">Produits ménagers</h2>
                             <span class="text-xs font-semibold text-[#F57927]">Min. 5,00 € d'articles</span>
@@ -384,21 +397,47 @@
                         </div>
                     </section>
 
-                    <!-- 3. CONSOMMABLES -->
-                    <section id="cat-consommables" class="category-section space-y-5">
+                    <!-- 3. CONSOMMABLES MÉNAGERS -->
+                    <section id="cat-consommables" data-cat-panel="consommables" role="tabpanel" class="category-section hidden space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                            <h2 class="text-xl font-bold text-slate-900">Consommables</h2>
+                            <h2 class="text-xl font-bold text-slate-900">Consommables ménagers</h2>
                             <span class="text-xs font-semibold text-slate-500">Usage quotidien</span>
                         </div>
                         <div id="cat-consommables-container" class="grid sm:grid-cols-2 gap-8">
                             <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
-                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des consommables...
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des consommables ménagers...
                             </div>
                         </div>
                     </section>
 
-                    <!-- 4. CADEAU -->
-                    <section id="cat-cadeau" class="category-section space-y-5">
+                    <!-- 4. ART DE LA TABLE -->
+                    <section id="cat-table" data-cat-panel="table" role="tabpanel" class="category-section hidden space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                            <h2 class="text-xl font-bold text-slate-900">Art de la table</h2>
+                            <span class="text-xs font-semibold text-slate-500">Réceptions &amp; repas</span>
+                        </div>
+                        <div id="cat-table-container" class="grid sm:grid-cols-2 gap-8">
+                            <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des articles d'art de la table...
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. PAPETERIE & EMBALLAGES -->
+                    <section id="cat-papeterie" data-cat-panel="papeterie" role="tabpanel" class="category-section hidden space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                            <h2 class="text-xl font-bold text-slate-900">Papeterie &amp; emballages</h2>
+                            <span class="text-xs font-semibold text-slate-500">Fournitures &amp; protection</span>
+                        </div>
+                        <div id="cat-papeterie-container" class="grid sm:grid-cols-2 gap-8">
+                            <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
+                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des articles de papeterie &amp; emballages...
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 6. CADEAU -->
+                    <section id="cat-cadeau" data-cat-panel="cadeau" role="tabpanel" class="category-section hidden space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-slate-200">
                             <h2 class="text-xl font-bold text-slate-900">Cadeau</h2>
                             <span class="text-xs font-semibold text-slate-500">Emballages &amp; sacs</span>
@@ -406,19 +445,6 @@
                         <div id="cat-cadeau-container" class="grid sm:grid-cols-2 gap-8">
                             <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
                                 <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des articles cadeau...
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- 5. AUTRE -->
-                    <section id="cat-autre" class="category-section space-y-5">
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                            <h2 class="text-xl font-bold text-slate-900">Autre</h2>
-                            <span class="text-xs font-semibold text-slate-500">Autres références</span>
-                        </div>
-                        <div id="cat-autre-container" class="grid sm:grid-cols-2 gap-8">
-                            <div class="surface-card p-8 text-center text-sm text-slate-500 sm:col-span-2">
-                                <i class="fa-solid fa-circle-notch fa-spin text-[#F57927] mr-2"></i> Chargement des autres articles...
                             </div>
                         </div>
                     </section>
@@ -636,10 +662,13 @@
         const CATEGORIES = [
             { id: 'saison', label: 'Articles de saison', containerId: 'cat-saison-container', emptyText: 'Aucun article de saison disponible pour le moment.' },
             { id: 'menagers', label: 'Produits ménagers', containerId: 'cat-menagers-container', emptyText: 'Aucun produit ménager dans cette catégorie.' },
-            { id: 'consommables', label: 'Consommables', containerId: 'cat-consommables-container', emptyText: 'Aucun consommable dans cette catégorie.' },
-            { id: 'cadeau', label: 'Cadeau', containerId: 'cat-cadeau-container', emptyText: 'Aucun article cadeau dans cette catégorie.' },
-            { id: 'autre', label: 'Autre', containerId: 'cat-autre-container', emptyText: 'Aucun autre article dans cette catégorie.' }
+            { id: 'consommables', label: 'Consommables ménagers', containerId: 'cat-consommables-container', emptyText: 'Aucun consommable ménager dans cette catégorie.' },
+            { id: 'table', label: 'Art de la table', containerId: 'cat-table-container', emptyText: 'Aucun article d’art de la table dans cette catégorie.' },
+            { id: 'papeterie', label: 'Papeterie & emballages', containerId: 'cat-papeterie-container', emptyText: 'Aucun article de papeterie ou d’emballage dans cette catégorie.' },
+            { id: 'cadeau', label: 'Cadeau', containerId: 'cat-cadeau-container', emptyText: 'Aucun article cadeau dans cette catégorie.' }
         ];
+
+        let activeCategoryTab = 'saison';
 
         function normalizeCategory(prod, defaultSource = 'catalog') {
             const raw = String(prod.category || prod.categorie || '').trim().toLowerCase();
@@ -650,14 +679,17 @@
                 if (['menagers', 'ménagers', 'menager', 'ménager', 'produits menagers', 'produits ménagers', 'entretien', 'nettoyage'].includes(raw)) {
                     return 'menagers';
                 }
-                if (['consommables', 'consommable', 'hygiene', 'hygiène', 'sacs', 'papier'].includes(raw)) {
+                if (['consommables', 'consommable', 'consommables ménagers', 'consommable ménagers', 'consommables menagers', 'hygiene', 'hygiène', 'sacs', 'sac poubelle'].includes(raw)) {
                     return 'consommables';
                 }
-                if (['cadeau', 'cadeaux', 'coffret', 'coffrets', 'paquet cadeau'].includes(raw)) {
-                    return 'cadeau';
+                if (['table', 'art de la table', 'arts de la table', 'vaisselle', 'repas', 'assiettes', 'pailles', 'chemin de table'].includes(raw)) {
+                    return 'table';
                 }
-                if (['autre', 'autres', 'divers'].includes(raw)) {
-                    return 'autre';
+                if (['papeterie', 'emballages', 'emballage', 'papeterie & emballages', 'papeterie et emballages', 'papier'].includes(raw)) {
+                    return 'papeterie';
+                }
+                if (['cadeau', 'cadeaux', 'coffret', 'coffrets', 'paquet cadeau', 'sac cadeau'].includes(raw)) {
+                    return 'cadeau';
                 }
             }
 
@@ -665,16 +697,33 @@
                 return 'saison';
             }
 
-            if ([4, 5, 6].includes(Number(prod.id))) return 'menagers';
-            if ([1, 2, 3, 7, 8].includes(Number(prod.id))) return 'consommables';
-            if ([9, 13].includes(Number(prod.id))) return 'cadeau';
-            return 'autre';
+            const numId = Number(prod.id);
+            if ([4, 5, 6].includes(numId)) return 'menagers';
+            if ([1, 2, 3, 7, 8].includes(numId)) return 'consommables';
+            if ([10, 11, 12].includes(numId)) return 'table';
+            if ([9, 13].includes(numId)) return 'cadeau';
+            return 'papeterie';
         }
 
-        function highlightCategoryLink(catId) {
-            document.querySelectorAll('[data-cat-link]').forEach(link => {
-                link.classList.toggle('is-active', link.getAttribute('data-cat-link') === catId);
+        function applyActiveCategoryTab() {
+            const showAll = activeCategoryTab === 'tout';
+
+            document.querySelectorAll('[data-cat-tab]').forEach(tab => {
+                const isSelected = tab.getAttribute('data-cat-tab') === activeCategoryTab;
+                tab.classList.toggle('is-active', isSelected);
+                tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
             });
+
+            document.querySelectorAll('[data-cat-panel]').forEach(panel => {
+                const panelCat = panel.getAttribute('data-cat-panel');
+                const visible = showAll || panelCat === activeCategoryTab;
+                panel.classList.toggle('hidden', !visible);
+            });
+        }
+
+        function selectCategoryTab(tabId) {
+            activeCategoryTab = tabId;
+            applyActiveCategoryTab();
         }
 
         // Transition d'entrée longue : le dégradé + texte restent affichés plus longtemps avant de s'effacer
@@ -748,6 +797,7 @@
         let seasonalTimerInterval = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
+            applyActiveCategoryTab();
             const savedCart = localStorage.getItem('cazmat_cart');
             if (savedCart) {
                 try { selectedCart = JSON.parse(savedCart); } catch (e) {}
@@ -901,6 +951,7 @@
                     container.innerHTML = items.map(renderProductTile).join('');
                 }
             });
+            applyActiveCategoryTab();
         }
 
         async function loadAllProducts() {
