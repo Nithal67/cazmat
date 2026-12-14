@@ -3,7 +3,7 @@
         "id": 101,
         "name": "Pack serviettes de Noel",
         "price_week": 1.45,
-        "image": "images/ServNoel1.jpeg",
+        "image": "images/noel/ServNoel1.jpeg",
         "images": [
             "images/noel/ServNoel1.jpeg",
             "images/noel/ServNoel2.jpeg",
@@ -16,22 +16,22 @@
         ],
         "variants": [
             { "id": "Flocon vert", "label": "Serviette flocon", "price_week": 1.45, "image": "images/noel/ServNoel1.jpeg" },
-            { "id": "Sucre d'orge'", "label": "Serviette surcre d'orge'", "price_week": 1.45, "image": "images/noel/ServNoel2.jpeg" },
-            { "id": "Gnomme de Noel", "label": "Serviette Gnomme de Noel", "price_week": 1.45, "image": "images/noel/ServNoel3.jpeg" },
+            { "id": "Sucre d'orge", "label": "Serviette surcre d'orge", "price_week": 1.45, "image": "images/noel/ServNoel2.jpeg" },
+            { "id": "Gnome de Noel", "label": "Serviette Gnome de Noel", "price_week": 1.45, "image": "images/noel/ServNoel3.jpeg" },
             { "id": "Noel fond jaune", "label": "Serviette de Noel fond jaune", "price_week": 1.45, "image": "images/noel/ServNoel4.jpeg" },
             { "id": "père noel", "label": "Serviette père noel", "price_week": 2.00, "image": "images/noel/ServNoel5.jpeg" },
             { "id": "rennes", "label": "Serviette rennes de noel", "price_week": 2.00, "image": "images/noel/ServNoel6.jpeg" },
             { "id": "pain épices", "label": "Serviette pain épices", "price_week": 2.00, "image": "images/noel/ServNoel7.jpeg" },
             { "id": "boules de noel", "label": "Serviette boules de noel", "price_week": 2.00, "image": "images/noel/ServNoel8.jpeg" }
         ],
-        "description": "pack de 20 serviettes de Noel avec différents design. 0.1€ / serviettes ",
+        "description": "pack de 20 serviettes de Noel avec différents design.",
         "composants": "Papier certifié FSC® : éco-responsable."
     },
     {
         "id": 102,
         "name": "Papier cadeau",
         "price_week": 1.50,
-        "image": "images/PapCad1.jpeg",
+        "image": "images/noel/PapCad1.jpeg",
         "images": [
             "images/noel/PapCad1.jpeg",
             "images/noel/PapCad2.jpeg",
@@ -41,10 +41,10 @@
             "images/noel/PapCad6.jpeg"
         ],
         "variants": [
-            { "id": "Boules de noel", "label": "Papier cadeau avec boulle de noel", "price_week": 1.50, "image": "images/noel/PapCad1.jpeg" },
+            { "id": "Boules de noel", "label": "Papier cadeau avec boules de noel", "price_week": 1.50, "image": "images/noel/PapCad1.jpeg" },
             { "id": "Casse noisette et sapin", "label": "Papier cadeau avec casse noisette et sapin", "price_week": 1.50, "image": "images/noel/PapCad2.jpeg" },
             { "id": "Cerfs", "label": "Papier cadeau brillant avec cerfs", "price_week": 1.50, "image": "images/noel/PapCad3.jpeg" },
-            { "id": "Sucres d'orges'", "label": "Papier cadeau avec sucres d'orges'", "price_week": 1.50, "image": "images/noel/PapCad4.jpeg" },
+            { "id": "Sucres d'orges", "label": "Papier cadeau avec sucres d'orges", "price_week": 1.50, "image": "images/noel/PapCad4.jpeg" },
             { "id": "étoiles", "label": "Papier cadeau avec des étoiles", "price_week": 1.50, "image": "images/noel/PapCad5.jpeg" },
             { "id": "houx", "label": "Papier cadeau avec du houx", "price_week": 1.50, "image": "images/noel/PapCad6.jpeg" }
         ],
@@ -84,8 +84,8 @@
             { "id": "Noeud", "label": "Sac cadeau avec dessin de noeuds", "price_week": 1.50, "image": "images/noel/SacCad1.jpeg" },
             { "id": "Lutin", "label": "Sac cadeau avec dessin de lutin", "price_week": 1.50, "image": "images/noel/SacCad2.jpeg" },
             { "id": "renne", "label": "Sac cadeau avec dessin de renne", "price_week": 1.50, "image": "images/noel/SacCad3.jpeg" },
-            { "id": "Père Noel'", "label": "Sac cadeau avec dessin du père-noel'", "price_week": 1.50, "image": "images/noel/SacCad4.jpeg" },
-            { "id": "pain épice", "label": "Sac cadeau avec dessin de pain d'épice'", "price_week": 1.50, "image": "images/noel/SacCad5.jpeg" },
+            { "id": "Père Noel", "label": "Sac cadeau avec dessin du père-noel", "price_week": 1.50, "image": "images/noel/SacCad4.jpeg" },
+            { "id": "pain d'épice", "label": "Sac cadeau avec dessin de pain d'épice", "price_week": 1.50, "image": "images/noel/SacCad5.jpeg" },
             { "id": "personnages", "label": "Sac cadeau avec dessin de personnages", "price_week": 1.50, "image": "images/noel/SacCad6.jpeg" }
         ],
         "description": "Sac cadeau de Noel avec différents design. ",
@@ -95,18 +95,18 @@
         "id": 105,
         "name": "Sac cadeau de noel pour bouteille",
         "price_week": 0.66,
-        "image": "images/noel/SacCad1.jpeg",
+        "image": "images/noel/SacBout1.jpeg",
         "images": [
             "images/noel/SacBout1.jpeg",
-            "images/noel/SacBoutd2.jpeg",
+            "images/noel/SacBout2.jpeg",
             "images/noel/SacBout3.jpeg",
             "images/noel/SacBout4.jpeg",
         ],
         "variants": [
             { "id": "étoiles", "label": "Sac cadeau bouteille étoiles", "price_week": 0.66, "image": "images/noel/SacBout1.jpeg" },
-            { "id": "sucre", "label": "Sac cadeau bouteille sucre d'orge'", "price_week": 0.66, "image": "images/noel/SacBout2.jpeg" },
+            { "id": "sucre", "label": "Sac cadeau bouteille sucre d'orge", "price_week": 0.66, "image": "images/noel/SacBout2.jpeg" },
             { "id": "casse noisette", "label": "Sac cadeau bouteille casse noisette", "price_week": 0.66, "image": "images/noel/SacBout3.jpeg" },
-            { "id": "vert texte'", "label": "Sac cadeau bouteille vert avec texte'", "price_week": 0.66, "image": "images/noel/SacBout4.jpeg" },
+            { "id": "vert texte", "label": "Sac cadeau bouteille vert avec texte'", "price_week": 0.66, "image": "images/noel/SacBout4.jpeg" }
         ],
         "description": "Sac cadeau de noel pour bouteille avec différents design. ",
         "composants": "Papier certifié FSC® : éco-responsable."

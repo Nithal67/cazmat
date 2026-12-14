@@ -101,7 +101,7 @@
         "variants": [
             { "id": "rouge", "label": "Chemin de table rouge", "price_week": 3.80, "image": "images/ChemTab1.jpeg" },
             { "id": "vert", "label": "Chemin de table vert", "price_week": 3.80, "image": "images/ChemTab2.jpeg" },
-            { "id": "jaune", "label": "chemin de table jaune", "price_week": 3.80, "image": "images/ChemTab3.jpeg" },
+            { "id": "jaune", "label": "chemin de table jaune", "price_week": 3.80, "image": "images/ChemTab3.jpeg" }
         ],
         "description": "Chemin de table en papier découpable de 7m de long et 1.20m de large, différents coloris. ",
         "composants": "Papier certifié FSC® : éco-responsable."
@@ -125,17 +125,17 @@
             { "id": "orange", "label": "Pailles oranges", "price_week": 1.20, "image": "images/pail3.jpeg" },
             { "id": "vert", "label": "Pailles vertes", "price_week": 1.20, "image": "images/pail4.jpeg" },
             { "id": "rose", "label": "Pailles roses", "price_week": 1.20, "image": "images/pail5.jpeg" },
-            { "id": "jaune", "label": "Pailles jaune", "price_week": 1.20, "image": "images/pail6.jpeg" },
+            { "id": "jaune", "label": "Pailles jaune", "price_week": 1.20, "image": "images/pail6.jpeg" }
         ],
         "description": "Pack de 50 pailles en papier, divers couleurs, 0.02€ par paille.",
         "composants": "Papier certifié FSC® : éco-responsable."
     },
     {
         "id": 12,
-        "name": "assiettes en catron x20",
+        "name": "assiettes en carton x20",
         "price_week": 1.15,
         "image": "images/Ass1.jpeg",
-        "description": "Chemin de table en papier découpable de 7m de long et 1.20m de large, différents coloris. ",
+        "description": "Pack de 20 assiettes en carton.",
         "composants": "Papier certifié FSC® : éco-responsable."
     },
     {
@@ -149,8 +149,8 @@
 
         ],
         "variants": [
-            { "id": "jaune", "label": "Sac cadeau bouteille rouge", "price_week": 0.66, "image": "images/SacBout5.jpeg" },
-            { "id": "rouge", "label": "Sac cadeau bouteille jaune", "price_week": 0.66, "image": "images/SacBout6.jpeg" },
+            { "id": "jaune", "label": "Sac cadeau bouteille jaune", "price_week": 0.66, "image": "images/SacBout5.jpeg" },
+            { "id": "rouge", "label": "Sac cadeau bouteille rouge", "price_week": 0.66, "image": "images/SacBout6.jpeg" }
         ],
         "description": "Sac cadeau pour bouteille avec différents coloris. ",
         "composants": "Papier certifié FSC® : éco-responsable."
