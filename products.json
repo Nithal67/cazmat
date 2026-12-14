@@ -95,7 +95,7 @@
         "images": [
             "images/ChemTab1.jpeg",
             "images/ChemTab2.jpeg",
-            "images/ChemTab3.jpeg",
+            "images/ChemTab3.jpeg"
 
         ],
         "variants": [
@@ -117,7 +117,7 @@
             "images/pail3.jpeg",
             "images/pail4.jpeg",
             "images/pail5.jpeg",
-            "images/pail6.jpeg",
+            "images/pail6.jpeg"
         ],
         "variants": [
             { "id": "rouge", "label": "Pailles rouges", "price_week": 1.20, "image": "images/pail1.jpeg" },
@@ -145,7 +145,7 @@
         "image": "images/SacBout5.jpeg",
         "images": [
             "images/SacBout5.jpeg",
-            "images/SacBout6.jpeg",
+            "images/SacBout6.jpeg"
 
         ],
         "variants": [

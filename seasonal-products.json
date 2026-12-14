@@ -100,7 +100,7 @@
             "images/noel/SacBout1.jpeg",
             "images/noel/SacBout2.jpeg",
             "images/noel/SacBout3.jpeg",
-            "images/noel/SacBout4.jpeg",
+            "images/noel/SacBout4.jpeg"
         ],
         "variants": [
             { "id": "étoiles", "label": "Sac cadeau bouteille étoiles", "price_week": 0.66, "image": "images/noel/SacBout1.jpeg" },
