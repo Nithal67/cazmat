@@ -106,7 +106,7 @@
             { "id": "étoiles", "label": "Sac cadeau bouteille étoiles", "price_week": 0.66, "image": "images/noel/SacBout1.jpeg" },
             { "id": "sucre", "label": "Sac cadeau bouteille sucre d'orge", "price_week": 0.66, "image": "images/noel/SacBout2.jpeg" },
             { "id": "casse noisette", "label": "Sac cadeau bouteille casse noisette", "price_week": 0.66, "image": "images/noel/SacBout3.jpeg" },
-            { "id": "vert texte", "label": "Sac cadeau bouteille vert avec texte'", "price_week": 0.66, "image": "images/noel/SacBout4.jpeg" }
+            { "id": "vert texte", "label": "Sac cadeau bouteille vert avec texte", "price_week": 0.66, "image": "images/noel/SacBout4.jpeg" }
         ],
         "description": "Sac cadeau de noel pour bouteille avec différents design. ",
         "composants": "Papier certifié FSC® : éco-responsable."
