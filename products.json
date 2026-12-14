@@ -1,0 +1,158 @@
+[
+    {
+        "id": 1,
+        "name": "Éponge à l'unité",
+        "price_week": 0.66,
+        "image": "images/eponge.jpeg",
+        "description": "Éponge avec côté grattant. Qualité professionnelle garantie."
+    },
+    {
+        "id": 2,
+        "name": "Rouleau papier toilette à l'unité",
+        "price_week": 0.33,
+        "image": "images/pq.jpeg",
+        "description": "Rouleau de papier toilette recyclé 2 plis. Qualité professionnelle garantie."
+    },
+    {
+        "id": 3,
+        "name": "Gros rouleau essuie-tout ultra absorbant à l'unité",
+        "price_week": 1.63,
+        "image": "images/essuie-tout.jpeg",
+        "description": "Gros rouleau d'essuie-tout ultra absorbant 2 plis. Un gros rouleau équivaut environ à 2 rouleaux classiques. Recyclé à 80 %. Qualité professionnelle garantie."
+    },
+    {
+        "id": 4,
+        "name": "Flacon 350 ml liquide vaisselle",
+        "price_week": 1.74,
+        "image": "images/vaiselle.jpeg",
+        "description": "Liquide vaisselle senteur citron ultra dégraissant dans un contenant d'environ 350 ml. Le contenant est consigné. Qualité professionnelle garantie.",
+        "composants": "Sodium laureth sulfate, cocamidopropylamine oxide, cocamidopropyl betaine.",
+        "danger": "Tenir hors de la portée des enfants. Peut provoquer des lésions oculaires en cas de contact avec les yeux. En cas de contact, rincer à l'eau pendant plusieurs minutes."
+    },
+    {
+        "id": 5,
+        "name": "Flacon 800 ml nettoyant sol",
+        "price_week": 1.90,
+        "image": "images/sol.jpeg",
+        "description": "Nettoyant multisurface senteur pin dans un contenant d'environ 800 ml. Le contenant est consigné. S'utilise à raison de 50 ml pour 5 L d'eau. Vendu avec une seringue doseuse de 10 ml également consignée. Qualité professionnelle garantie.",
+        "composants": "Agents de surface cationiques, agents de surface non ioniques, parfums.",
+        "danger": "Tenir hors de la portée des enfants. Peut provoquer des lésions oculaires en cas de contact avec les yeux. En cas de contact, rincer à l'eau pendant plusieurs minutes. Nocif pour les organismes aquatiques, ne pas rejeter dans l'environnement."
+    },
+    {
+        "id": 6,
+        "name": "Flacon 350 ml savon mains",
+        "price_week": 1.58,
+        "image": "images/main.jpeg",
+        "description": "Crème lavante senteur amande, conçue pour un lavage des mains fréquent, pH neutre. Le contenant est consigné. Qualité professionnelle garantie.",
+        "composants": "Aqua, sodium chloride, sodium laureth sulfate, parfum, glycol stearate, citric acid, cocamidopropyl betaine, methylchloroisothiazolinone, methylisothiazolinone, sodium hydroxide.",
+        "danger": "Ne pas avaler. Ne pas laisser à la portée d'un enfant sans surveillance. Peut provoquer des lésions oculaires en cas de contact avec les yeux. En cas de contact, rincer à l'eau pendant plusieurs minutes."
+    },
+    {
+        "id": 7,
+        "name": "Sac poubelle 30 L ultra résistant à l'unité",
+        "price_week": 0.14,
+        "image": "images/30l.jpeg",
+        "description": "Sac poubelle d'une contenance de 30 L ultra résistant. Qualité professionnelle garantie."
+    },
+    {
+        "id": 8,
+        "name": "Sac poubelle 50 L ultra résistant à l'unité",
+        "price_week": 0.19,
+        "image": "images/50l.jpeg",
+        "description": "Sac poubelle d'une contenance de 50 L ultra résistant. Fermeture à ficelle. Qualité professionnelle garantie."
+    },
+    {
+        "id": 9,
+        "name": "Sac cadeau avec un noeud",
+        "price_week": 1.50,
+        "image": "images/SacNoeud1.jpeg",
+        "images": [
+            "images/SacNoeud1.jpeg",
+            "images/SacNoeud2.jpeg",
+            "images/SacNoeud3.jpeg",
+            "images/SacNoeud4.jpeg",
+            "images/SacNoeud5.jpeg",
+            "images/SacNoeud6.jpeg",
+            "images/SacNoeud7.jpeg"
+        ],
+        "variants": [
+            { "id": "Noir", "label": "Sac cadeau noir avec noeuds", "price_week": 1.50, "image": "images/SacNoeud1.jpeg" },
+            { "id": "vert", "label": "Sac cadeau vert avec noeuds", "price_week": 1.50, "image": "images/SacNoeud2.jpeg" },
+            { "id": "rose pâle", "label": "Sac cadeau rose pâle avec noeuds", "price_week": 1.50, "image": "images/SacNoeud3.jpeg" },
+            { "id": "jaune", "label": "Sac cadeau jaune avec noeuds", "price_week": 1.50, "image": "images/SacNoeud4.jpeg" },
+            { "id": "bleu foncé", "label": "Sac cadeau bleu foncé avec noeuds", "price_week": 1.50, "image": "images/SacNoeud5.jpeg" },
+            { "id": "rose", "label": "Sac cadeau rose avec noeuds", "price_week": 1.50, "image": "images/SacNoeud6.jpeg" },
+            { "id": "bleu clair", "label": "Sac cadeau bleu clair avec noeuds", "price_week": 1.50, "image": "images/SacNoeud7.jpeg" }
+        ],
+        "description": "Sac cadeau avec différents design. ",
+        "composants": "Papier certifié FSC® : éco-responsable."
+    },
+    {
+        "id": 10,
+        "name": "Chemin de table découpable 7m",
+        "price_week": 3.80,
+        "image": "images/ChemTab1.jpeg",
+        "images": [
+            "images/ChemTab1.jpeg",
+            "images/ChemTab2.jpeg",
+            "images/ChemTab3.jpeg",
+
+        ],
+        "variants": [
+            { "id": "rouge", "label": "Chemin de table rouge", "price_week": 3.80, "image": "images/ChemTab1.jpeg" },
+            { "id": "vert", "label": "Chemin de table vert", "price_week": 3.80, "image": "images/ChemTab2.jpeg" },
+            { "id": "jaune", "label": "chemin de table jaune", "price_week": 3.80, "image": "images/ChemTab3.jpeg" },
+        ],
+        "description": "Chemin de table en papier découpable de 7m de long et 1.20m de large, différents coloris. ",
+        "composants": "Papier certifié FSC® : éco-responsable."
+    },
+    {
+        "id": 11,
+        "name": "pailles en papier x50",
+        "price_week": 1.2,
+        "image": "images/pail1.jpeg",
+        "images": [
+            "images/pail1.jpeg",
+            "images/pail2.jpeg",
+            "images/pail3.jpeg",
+            "images/pail4.jpeg",
+            "images/pail5.jpeg",
+            "images/pail6.jpeg",
+        ],
+        "variants": [
+            { "id": "rouge", "label": "Pailles rouges", "price_week": 1.20, "image": "images/pail1.jpeg" },
+            { "id": "bleu", "label": "Pailles bleus", "price_week": 1.20, "image": "images/pail2.jpeg" },
+            { "id": "orange", "label": "Pailles oranges", "price_week": 1.20, "image": "images/pail3.jpeg" },
+            { "id": "vert", "label": "Pailles vertes", "price_week": 1.20, "image": "images/pail4.jpeg" },
+            { "id": "rose", "label": "Pailles roses", "price_week": 1.20, "image": "images/pail5.jpeg" },
+            { "id": "jaune", "label": "Pailles jaune", "price_week": 1.20, "image": "images/pail6.jpeg" },
+        ],
+        "description": "Pack de 50 pailles en papier, divers couleurs, 0.02€ par paille.",
+        "composants": "Papier certifié FSC® : éco-responsable."
+    },
+    {
+        "id": 12,
+        "name": "assiettes en catron x20",
+        "price_week": 1.15,
+        "image": "images/Ass1.jpeg",
+        "description": "Chemin de table en papier découpable de 7m de long et 1.20m de large, différents coloris. ",
+        "composants": "Papier certifié FSC® : éco-responsable."
+    },
+    {
+        "id": 13,
+        "name": "Sac cadeau pour bouteille",
+        "price_week": 0.66,
+        "image": "images/SacBout5.jpeg",
+        "images": [
+            "images/SacBout5.jpeg",
+            "images/SacBout6.jpeg",
+
+        ],
+        "variants": [
+            { "id": "jaune", "label": "Sac cadeau bouteille rouge", "price_week": 0.66, "image": "images/SacBout5.jpeg" },
+            { "id": "rouge", "label": "Sac cadeau bouteille jaune", "price_week": 0.66, "image": "images/SacBout6.jpeg" },
+        ],
+        "description": "Sac cadeau pour bouteille avec différents coloris. ",
+        "composants": "Papier certifié FSC® : éco-responsable."
+    }
+]
